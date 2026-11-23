@@ -1,0 +1,53 @@
+# ---------- Variáveis de ambiente e credenciais ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+credentials*.json
+secrets*.*
+application-local.*
+application-secret.*
+
+# ---------- Java / Spring Boot (backend futuro) ----------
+target/
+build/
+out/
+bin/
+.gradle/
+*.class
+*.log
+hs_err_pid*
+HELP.md
+.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Node / dependências ----------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json.bak
+
+# ---------- IDEs e editores ----------
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+*.swp
+
+# ---------- Claude Code (configurações locais) ----------
+.claude/settings.local.json
+
+# ---------- Sistema operacional ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Arquivos temporários do Office ----------
+~$*
+*.tmp

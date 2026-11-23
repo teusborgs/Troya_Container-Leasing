@@ -1,0 +1,170 @@
+/* =========================================================================
+   TROYA — pages/about.css
+   ========================================================================= */
+
+/* ---------- Cabeçalho ---------- */
+.about-hero { border-bottom: 0; padding-bottom: 0; }
+.about-hero__figure { margin-top: var(--s-8); }
+.about-hero__img {
+  position: relative;
+  aspect-ratio: 21 / 8;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--black-3);
+}
+.about-hero__img img { width: 100%; height: 130%; object-fit: cover; object-position: center 40%; will-change: transform; }
+.about-hero__caption {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.about-hero__caption span { padding: 14px 0; }
+.about-hero__caption span + span { padding-left: var(--s-5); border-left: 1px solid var(--line); }
+
+/* ---------- Manifesto ---------- */
+.manifesto__meta { grid-column: 1 / span 3; padding-top: 12px; align-self: start; }
+.manifesto__body { grid-column: 4 / span 9; }
+.manifesto__statement {
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.022em;
+}
+.manifesto__statement .w { color: var(--text-3); transition: color 0.4s var(--ease); }
+.manifesto__statement .w.is-lit { color: var(--text); }
+.manifesto__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-6);
+  margin-top: var(--s-8);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+.manifesto__cols p { font-size: var(--fs-base); max-width: 44ch; }
+
+/* ---------- Atuação ---------- */
+.sector-list { border-bottom: 1px solid var(--line); }
+.sector {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  align-items: center;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+  transition: background-color var(--t-med) var(--ease);
+}
+.sector::before {
+  content: "";
+  position: absolute;
+  left: 0; top: -1px;
+  height: 1px; width: 0;
+  background: var(--orange);
+  transition: width var(--t-slow) var(--ease-out);
+}
+.sector:hover::before { width: 100%; }
+.sector__index { grid-column: 1 / span 1; color: var(--text-3); transition: color var(--t-fast); }
+.sector__name {
+  grid-column: 2 / span 5;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-2);
+  transition: color var(--t-med) var(--ease), transform var(--t-med) var(--ease-out);
+}
+.sector__desc { grid-column: 7 / span 5; font-size: var(--fs-sm); color: var(--text-3); max-width: 50ch; transition: color var(--t-med) var(--ease); }
+.sector__arrow { grid-column: 12; justify-self: end; width: 16px; height: 16px; color: var(--text-3); transition: color var(--t-fast), transform var(--t-med) var(--ease-out); }
+.sector:hover .sector__index { color: var(--orange); }
+.sector:hover .sector__name { color: var(--text); transform: translateX(6px); }
+.sector:hover .sector__desc { color: var(--text-2); }
+.sector:hover .sector__arrow { color: var(--text); transform: translate(2px, -2px); }
+
+/* ---------- Compromissos (superfície branca) ---------- */
+.principles { background: var(--white); color: var(--ink); }
+.principles h2, .principles h3 { color: var(--ink); }
+.principles .label { color: var(--ink-2); }
+.principles__aside {
+  grid-column: 1 / span 5;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--header-h) + var(--s-7));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-5);
+}
+.principles__lead { color: var(--ink-2); font-size: var(--fs-md); max-width: 38ch; }
+.principles__list { grid-column: 7 / span 6; border-top: 1px solid var(--line-ink); }
+.principle {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--s-5);
+  padding: var(--s-7) 0;
+  border-bottom: 1px solid var(--line-ink);
+}
+.principle__index { color: var(--ink-2); padding-top: 6px; position: relative; }
+.principle__index::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 28px;
+  width: 6px; height: 6px;
+  background: var(--orange);
+  transform: scale(0);
+  transition: transform var(--t-med) var(--ease-out);
+}
+.principle:hover .principle__index::after { transform: scale(1); }
+.principle p { margin-top: 10px; color: var(--ink-2); font-size: var(--fs-base); max-width: 46ch; }
+
+/* ---------- Faixa de imagem ---------- */
+.band {
+  position: relative;
+  min-height: 560px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+}
+.band__media { position: absolute; inset: 0; z-index: -1; }
+.band__media img { width: 100%; height: 130%; object-fit: cover; object-position: center 70%; opacity: 0.55; will-change: transform; }
+.band__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--black-1) 0%, rgba(12, 12, 12, 0.2) 40%, rgba(12, 12, 12, 0.85) 100%);
+}
+.band__inner { padding-block: var(--s-9); display: flex; flex-direction: column; gap: var(--s-5); }
+.band__title { max-width: 20ch; }
+
+/* ---------- CTA ---------- */
+.about-cta {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  align-items: end;
+  padding: var(--s-8) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.about-cta > div:first-child { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: var(--s-4); }
+.about-cta__actions { grid-column: 9 / span 4; display: flex; gap: var(--s-3); justify-content: flex-end; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) {
+  .manifesto__meta { grid-column: 1 / -1; margin-bottom: var(--s-5); }
+  .manifesto__body { grid-column: 1 / -1; }
+  .sector__name { grid-column: 2 / span 4; }
+  .sector__desc { grid-column: 6 / span 6; }
+  .principles__aside { grid-column: 1 / -1; position: static; margin-bottom: var(--s-7); }
+  .principles__list { grid-column: 1 / -1; }
+  .about-cta > div:first-child, .about-cta__actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .about-cta__actions { margin-top: var(--s-5); }
+}
+@media (max-width: 760px) {
+  .about-hero__img { aspect-ratio: 4 / 3; }
+  .about-hero__caption { grid-template-columns: 1fr 1fr; }
+  .about-hero__caption span:nth-child(3) { padding-left: 0; border-left: 0; }
+  .manifesto__cols { grid-template-columns: 1fr; }
+  .sector { row-gap: 8px; }
+  .sector__index { grid-column: 1 / -1; }
+  .sector__name, .sector__desc { grid-column: 1 / 12; }
+}
