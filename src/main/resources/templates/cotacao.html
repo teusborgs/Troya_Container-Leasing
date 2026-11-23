@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solicitar cotação — Troya</title>
-  <meta name="description" content="Solicite uma cotação de locação de containers e equipamentos com a Troya.">
+  <meta name="description" content="Solicite uma cotação de locação de containers com a Troya.">
   <meta name="theme-color" content="#0c0c0c">
   <link rel="icon" type="image/png" href="../static/img/brand/logo-troya.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
       <img class="brand__mark" src="../static/img/brand/logo-troya.png" alt="" width="30" height="30">
       <span class="brand__name">Troya</span>
       <span class="brand__sep" aria-hidden="true"></span>
-      <span class="brand__tag">Containers<br>e equipamentos</span>
+      <span class="brand__tag">Container Leasing</span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Navegação principal">
       <ul class="nav__list">
@@ -65,7 +65,7 @@
       <div class="pick" data-pick>
         <div class="pick__plate">
           <img class="photo-product" src="" alt="" data-pick-img hidden>
-          <span class="pick__empty code" data-pick-empty>Nenhum equipamento selecionado</span>
+          <span class="pick__empty code" data-pick-empty>Nenhum container selecionado</span>
         </div>
         <div class="pick__meta">
           <span class="code accent" data-pick-code>—</span>
@@ -146,14 +146,14 @@
 
         <!-- 02 — Equipamento -->
         <fieldset class="qform__group">
-          <legend class="qform__legend"><span class="code">02</span> Equipamento e operação</legend>
+          <legend class="qform__legend"><span class="code">02</span> Container e operação</legend>
           <div class="qform__row qform__row--equip">
             <div class="field" data-field>
-              <label class="field__label" for="equipamento">Equipamento de interesse</label>
+              <label class="field__label" for="equipamento">Container de interesse</label>
               <div class="field__control">
                 <!-- Opções futuras: th:each sobre ${equipamentos} agrupados por categoria -->
                 <select class="select" id="equipamento" name="equipamento" required th:field="*{equipamento}">
-                  <option value="">Selecione um equipamento</option>
+                  <option value="">Selecione um container</option>
                   <optgroup label="Dry">
                     <option value="20dc" data-code="20' DC" data-img="../static/img/equipment/20dc.jpg">Container Dry 20'</option>
                     <option value="40dc" data-code="40' DC" data-img="../static/img/equipment/40dc.jpg">Container Dry 40'</option>
@@ -192,7 +192,7 @@
           <div class="field" data-field>
             <label class="field__label" for="local">Local de utilização ou entrega</label>
             <div class="field__control">
-              <input class="input" id="local" name="local" type="text" autocomplete="address-level2" placeholder="Cidade / UF ou endereço da obra/operação" required minlength="3" maxlength="200" th:field="*{local}">
+              <input class="input" id="local" name="local" type="text" autocomplete="address-level2" placeholder="Cidade / UF ou endereço da operação" required minlength="3" maxlength="200" th:field="*{local}">
               <svg class="field__state icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
             </div>
             <div class="field__hint"><span class="field__help">Ajuda a equipe a avaliar a logística.</span><span class="field__error" id="local-erro" data-error></span></div>
@@ -245,7 +245,7 @@
           <img class="brand__mark" src="../static/img/brand/logo-troya.png" alt="" width="30" height="30">
           <span class="brand__name">Troya</span>
         </a>
-        <p>Locação de containers e equipamentos para empresas, obras, indústrias e operações logísticas.</p>
+        <p>Locação de containers para empresas, construção civil, indústrias e operações logísticas.</p>
         <div>
           <a class="btn btn--primary btn--sm" href="cotacao.html">
             Solicitar cotação
@@ -263,7 +263,7 @@
         </ul>
       </div>
       <div class="site-footer__col">
-        <h3 class="label">Equipamentos</h3>
+        <h3 class="label">Containers</h3>
         <ul>
           <li><a href="catalogo.html?categoria=dry">Containers Dry</a></li>
           <li><a href="catalogo.html?categoria=refrigerado">Containers refrigerados</a></li>
@@ -274,7 +274,7 @@
         <h3 class="label">Atendimento</h3>
         <ul>
           <li><a href="cotacao.html">Cotação online</a></li>
-          <li><a href="catalogo.html">Consultar equipamentos</a></li>
+          <li><a href="catalogo.html">Consultar containers</a></li>
         </ul>
       </div>
     </div>

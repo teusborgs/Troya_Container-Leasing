@@ -224,7 +224,7 @@
     if (e.target.checked) {
       if (selected.length >= MAX_COMPARE) {
         e.target.checked = false;
-        toast('Compare até ' + MAX_COMPARE + ' equipamentos por vez.');
+        toast('Compare até ' + MAX_COMPARE + ' containers por vez.');
         syncDetailCompareBtn();
         return;
       }
@@ -280,7 +280,7 @@
   });
 
   compareOpen.addEventListener('click', function () {
-    if (selected.length < 2) { toast('Selecione ao menos dois equipamentos para comparar.'); return; }
+    if (selected.length < 2) { toast('Selecione ao menos dois containers para comparar.'); return; }
     var items = selected.map(function (s) { return cardData(findCard(s)); });
     var labels = items[0].specs.map(function (s) { return s.label; });
 

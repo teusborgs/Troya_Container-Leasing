@@ -51,7 +51,7 @@
       if (digits.length < 10) return 'Informe o telefone completo com DDD.';
       return '';
     },
-    equipamento: function (v) { return v ? '' : 'Selecione o equipamento de interesse.'; },
+    equipamento: function (v) { return v ? '' : 'Selecione o container de interesse.'; },
     quantidade: function (v) {
       var n = Number(v);
       if (!v) return 'Informe a quantidade.';
@@ -154,7 +154,7 @@
     } else {
       pickImg.hidden = true;
       pickImg.removeAttribute('src');
-      $('[data-pick-empty]').textContent = has ? 'Orientação da equipe comercial' : 'Nenhum equipamento selecionado';
+      $('[data-pick-empty]').textContent = has ? 'Orientação da equipe comercial' : 'Nenhum container selecionado';
     }
   }
 
@@ -223,7 +223,7 @@
       ['Empresa', fields.empresa.value.trim()],
       ['E-mail', fields.email.value.trim()],
       ['Telefone', fields.telefone.value.trim()],
-      ['Equipamento', opt ? opt.textContent : ''],
+      ['Container', opt ? opt.textContent : ''],
       ['Quantidade', fields.quantidade.value],
       ['Local', fields.local.value.trim()]
     ];

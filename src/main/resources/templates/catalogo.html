@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: head(title='Catálogo de equipamentos', page='catalog')}">
+<head th:replace="~{fragments/header :: head(title='Catálogo de containers', page='catalog')}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Catálogo de equipamentos — Troya</title>
-  <meta name="description" content="Catálogo de containers e equipamentos para locação: modelos Dry, High Cube, refrigerados, Open Top, Tanque ISO e Flat Rack.">
+  <title>Catálogo de containers — Troya</title>
+  <meta name="description" content="Catálogo de containers para locação: modelos Dry, High Cube, refrigerados, Open Top, Tanque ISO e Flat Rack.">
   <meta name="theme-color" content="#0c0c0c">
   <link rel="icon" type="image/png" href="../static/img/brand/logo-troya.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
       <img class="brand__mark" src="../static/img/brand/logo-troya.png" alt="" width="30" height="30">
       <span class="brand__name">Troya</span>
       <span class="brand__sep" aria-hidden="true"></span>
-      <span class="brand__tag">Containers<br>e equipamentos</span>
+      <span class="brand__tag">Container Leasing</span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Navegação principal">
       <ul class="nav__list">
@@ -56,7 +56,7 @@
         <span aria-current="page">Catálogo</span>
       </nav>
       <div class="page-hero__grid">
-        <h1 class="h-display page-hero__title reveal" id="page-title">Catálogo de equipamentos.</h1>
+        <h1 class="h-display page-hero__title reveal" id="page-title">Catálogo de containers.</h1>
         <p class="lead page-hero__lead reveal" style="--d: 100ms">
           Containers para armazenamento, apoio operacional, controle de temperatura e cargas
           especiais. Consulte as especificações, compare modelos e solicite uma cotação.
@@ -81,7 +81,7 @@
           <button type="button" aria-pressed="false" data-filter-size="20">20 pés</button>
           <button type="button" aria-pressed="false" data-filter-size="40">40 pés</button>
         </div>
-        <span class="catalog-bar__count code" aria-live="polite"><span data-result-count>8</span> equipamentos</span>
+        <span class="catalog-bar__count code" aria-live="polite"><span data-result-count>8</span> containers</span>
         <div class="segmented segmented--icons" role="group" aria-label="Modo de visualização">
           <button type="button" aria-pressed="true" data-view="grid" aria-label="Visualizar em grade" title="Grade">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
@@ -95,7 +95,7 @@
   </div>
 
   <!-- ============================== GRADE DE EQUIPAMENTOS ============================== -->
-  <section class="section catalog" aria-label="Equipamentos disponíveis para locação">
+  <section class="section catalog" aria-label="Containers disponíveis para locação">
     <div class="container">
 
       <!--
@@ -129,7 +129,7 @@
               <span class="status" th:classappend="${e.disponivel} ? 'status--available'" th:text="${e.disponibilidade}">Sob consulta</span>
             </div>
             <h2 class="equip__name" th:text="${e.nome}">Container Dry 20'</h2>
-            <p class="equip__desc" th:text="${e.descricao}">Container padrão de 20 pés, versátil para armazenamento, apoio em obras e uso operacional.</p>
+            <p class="equip__desc" th:text="${e.descricao}">Container padrão de 20 pés, versátil para armazenamento, apoio à construção civil e uso operacional.</p>
             <dl class="equip__specs">
               <div><dt>Interno</dt><dd th:text="${e.dimensoesInternas}">5,90 × 2,35 × 2,39 m</dd></div>
               <div><dt>Capacidade</dt><dd th:text="${e.capacidade}">33,2 m³</dd></div>
@@ -154,7 +154,7 @@
             </dl>
             <ul data-applications>
               <li th:each="a : ${e.aplicacoes}" th:text="${a}">Armazenamento de materiais</li>
-              <li th:remove="all">Apoio em canteiros de obra</li>
+              <li th:remove="all">Apoio à construção civil</li>
               <li th:remove="all">Almoxarifado temporário</li>
             </ul>
           </div>
@@ -401,7 +401,7 @@
               <div><dt>Tara</dt><dd>5.000 kg</dd></div>
               <div><dt>Destaque</dt><dd>Cabeceiras para cargas fora de padrão</dd></div>
             </dl>
-            <ul data-applications><li>Máquinas e equipamentos</li><li>Cargas de grandes dimensões</li><li>Estruturas e peças especiais</li></ul>
+            <ul data-applications><li>Máquinas de grande porte</li><li>Cargas de grandes dimensões</li><li>Estruturas e peças especiais</li></ul>
           </div>
         </article>
       </div>
@@ -409,7 +409,7 @@
       <!-- Estado vazio -->
       <div class="catalog__empty" data-empty hidden>
         <p class="label label--signal">Nenhum resultado</p>
-        <p class="h-3">Não há equipamentos para essa combinação de filtros.</p>
+        <p class="h-3">Não há containers para essa combinação de filtros.</p>
         <button class="btn btn--ghost btn--sm" type="button" data-reset>Limpar filtros</button>
       </div>
 
@@ -426,7 +426,7 @@
     <div class="container catalog-help">
       <div>
         <p class="label label--line">Atendimento</p>
-        <h2 class="h-2" id="custom-title">Não encontrou o equipamento ideal?</h2>
+        <h2 class="h-2" id="custom-title">Não encontrou o container ideal?</h2>
       </div>
       <p class="muted">Descreva a sua necessidade na solicitação de cotação. A equipe comercial avalia a demanda e indica a solução mais adequada.</p>
       <a class="btn btn--primary" href="cotacao.html" th:href="@{/cotacao}">
@@ -494,7 +494,7 @@
     </button>
     <div class="compare__head">
       <p class="label label--signal">Comparação</p>
-      <h2 class="h-2" id="compare-title">Compare os equipamentos selecionados</h2>
+      <h2 class="h-2" id="compare-title">Compare os containers selecionados</h2>
     </div>
     <div class="compare__scroll">
       <table class="compare__table" data-compare-table></table>
@@ -511,7 +511,7 @@
           <img class="brand__mark" src="../static/img/brand/logo-troya.png" alt="" width="30" height="30">
           <span class="brand__name">Troya</span>
         </a>
-        <p>Locação de containers e equipamentos para empresas, obras, indústrias e operações logísticas.</p>
+        <p>Locação de containers para empresas, construção civil, indústrias e operações logísticas.</p>
         <div>
           <a class="btn btn--primary btn--sm" href="cotacao.html">
             Solicitar cotação
@@ -529,7 +529,7 @@
         </ul>
       </div>
       <div class="site-footer__col">
-        <h3 class="label">Equipamentos</h3>
+        <h3 class="label">Containers</h3>
         <ul>
           <li><a href="catalogo.html?categoria=dry">Containers Dry</a></li>
           <li><a href="catalogo.html?categoria=refrigerado">Containers refrigerados</a></li>
@@ -540,7 +540,7 @@
         <h3 class="label">Atendimento</h3>
         <ul>
           <li><a href="cotacao.html">Cotação online</a></li>
-          <li><a href="catalogo.html">Consultar equipamentos</a></li>
+          <li><a href="catalogo.html">Consultar containers</a></li>
         </ul>
       </div>
     </div>
