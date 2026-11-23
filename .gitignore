@@ -40,8 +40,9 @@ package-lock.json.bak
 .factorypath
 *.swp
 
-# ---------- Claude Code (configurações locais) ----------
-.claude/settings.local.json
+# ---------- Configurações locais de ferramentas ----------
+# A pasta .config é versionada; apenas arquivos pessoais/locais são ignorados.
+*.local.json
 
 # ---------- Sistema operacional ----------
 .DS_Store
