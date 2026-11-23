@@ -25,7 +25,7 @@ src/main/resources/
     │   ├── main.js             → header, menu, revelação ao rolar, parallax, modal, toast
     │   └── pages/              → home.js, about.js, catalog.js, quote.js
     └── img/
-        ├── brand/              → logo: versão aço (principal), grafite e original
+        ├── brand/              → logo: versão grafite (principal), aço e original
         ├── equipment/          → fotos dos equipamentos
         └── photos/             → fotos institucionais (otimizadas)
 ```
