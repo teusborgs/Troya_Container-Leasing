@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head(title=(${container.id == 0} ? 'Novo container' : 'Editar container'), page='admin')}">
+  <meta charset="UTF-8">
+  <title>Container — Troya</title>
+</head>
+<body class="page-admin" data-page="admin" id="topo">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header th:replace="~{fragments/header :: header(active='admin')}"></header>
+
+<main id="conteudo" class="admin" th:with="novo=${container.id == 0}">
+  <div class="container">
+
+    <div class="admin__head">
+      <div>
+        <nav class="page-hero__crumbs code" aria-label="Você está em">
+          <a th:href="@{/}">Início</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a th:href="@{/admin/containers}">Gestão de containers</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page" th:text="${novo} ? 'Novo' : 'Editar'">Novo</span>
+        </nav>
+        <h1 class="h-1 admin__title" th:text="${novo} ? 'Novo container.' : 'Editar ' + ${container.codigo} + '.'">Novo container.</h1>
+        <p class="lead admin__lead" th:text="${novo} ? 'Preencha os dados exibidos no catálogo e na ficha técnica.' : 'Os campos abaixo mostram os dados atuais do registro.'">Preencha os dados exibidos no catálogo.</p>
+      </div>
+    </div>
+
+    <p class="admin-alert admin-alert--erro" role="alert" th:unless="${#maps.isEmpty(erros)}"
+       th:text="${erros.containsKey('geral')} ? ${erros['geral']} : 'Revise os campos destacados.'">Revise os campos destacados.</p>
+
+    <!-- CREATE / UPDATE: o mesmo formulário; o campo oculto id decide entre inserir e atualizar -->
+    <form class="admin-form" method="post" th:action="@{/admin/containers/salvar}" th:object="${container}" novalidate>
+      <input type="hidden" th:field="*{id}">
+
+      <fieldset class="admin-form__group">
+        <legend class="admin-form__legend"><span class="code">01</span>Identificação</legend>
+        <div class="admin-form__grid admin-form__grid--3">
+          <div class="field" th:classappend="${erros.containsKey('codigo')} ? 'is-invalid'">
+            <label class="field__label" for="codigo">Código</label>
+            <input class="input" id="codigo" type="text" maxlength="12" placeholder="Ex.: 20' DC" th:field="*{codigo}">
+            <div class="field__hint"><span class="field__help">Único. Exibido no card.</span><span class="field__error" th:text="${erros['codigo']}"></span></div>
+          </div>
+          <div class="field" th:classappend="${erros.containsKey('categoria')} ? 'is-invalid'">
+            <label class="field__label" for="categoria">Categoria</label>
+            <select class="select" id="categoria" th:field="*{categoria}">
+              <option value="">Selecione</option>
+              <option value="dry">Dry</option>
+              <option value="refrigerado">Refrigerado</option>
+              <option value="especial">Especial</option>
+            </select>
+            <div class="field__hint"><span class="field__help">Usada nos filtros do catálogo.</span><span class="field__error" th:text="${erros['categoria']}"></span></div>
+          </div>
+          <div class="field" th:classappend="${erros.containsKey('tamanho')} ? 'is-invalid'">
+            <label class="field__label" for="tamanho">Tamanho</label>
+            <select class="select" id="tamanho" th:field="*{tamanho}">
+              <option value="0">Selecione</option>
+              <option value="20">20 pés</option>
+              <option value="40">40 pés</option>
+            </select>
+            <div class="field__hint"><span class="field__help">Filtro de tamanho.</span><span class="field__error" th:text="${erros['tamanho']}"></span></div>
+          </div>
+        </div>
+        <div class="admin-form__grid">
+          <div class="field" th:classappend="${erros.containsKey('nome')} ? 'is-invalid'">
+            <label class="field__label" for="nome">Nome</label>
+            <input class="input" id="nome" type="text" maxlength="80" placeholder="Ex.: Container Dry 20'" th:field="*{nome}">
+            <div class="field__hint"><span class="field__help">Título do card.</span><span class="field__error" th:text="${erros['nome']}"></span></div>
+          </div>
+          <div class="field" th:classappend="${erros.containsKey('rotulo')} ? 'is-invalid'">
+            <label class="field__label" for="rotulo">Rótulo</label>
+            <input class="input" id="rotulo" type="text" maxlength="60" placeholder="Ex.: Dry · High Cube" th:field="*{rotulo}">
+            <div class="field__hint"><span class="field__help">Texto acima do nome no card.</span><span class="field__error" th:text="${erros['rotulo']}"></span></div>
+          </div>
+        </div>
+        <div class="field" th:classappend="${erros.containsKey('descricao')} ? 'is-invalid'">
+          <label class="field__label" for="descricao">Descrição</label>
+          <textarea class="textarea" id="descricao" rows="3" maxlength="500" th:field="*{descricao}"></textarea>
+          <div class="field__hint"><span class="field__help">Até 500 caracteres.</span><span class="field__error" th:text="${erros['descricao']}"></span></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-form__group">
+        <legend class="admin-form__legend"><span class="code">02</span>Especificações</legend>
+        <div class="admin-form__grid">
+          <div class="field" th:classappend="${erros.containsKey('dimensoesExternas')} ? 'is-invalid'">
+            <label class="field__label" for="dimensoesExternas">Dimensões externas</label>
+            <input class="input" id="dimensoesExternas" type="text" maxlength="60" placeholder="Ex.: 6,06 × 2,44 × 2,59 m" th:field="*{dimensoesExternas}">
+            <div class="field__hint"><span class="field__help">Comprimento × largura × altura.</span><span class="field__error" th:text="${erros['dimensoesExternas']}"></span></div>
+          </div>
+          <div class="field" th:classappend="${erros.containsKey('dimensoesInternas')} ? 'is-invalid'">
+            <label class="field__label" for="dimensoesInternas">Dimensões internas</label>
+            <input class="input" id="dimensoesInternas" type="text" maxlength="60" placeholder="Ex.: 5,90 × 2,35 × 2,39 m" th:field="*{dimensoesInternas}">
+            <div class="field__hint"><span class="field__help">Exibida no card como "Interno".</span><span class="field__error" th:text="${erros['dimensoesInternas']}"></span></div>
+          </div>
+        </div>
+        <div class="admin-form__grid admin-form__grid--3">
+          <div class="field" th:classappend="${erros.containsKey('capacidade')} ? 'is-invalid'">
+            <label class="field__label" for="capacidade">Capacidade</label>
+            <input class="input" id="capacidade" type="text" maxlength="60" placeholder="Ex.: 33,2 m³" th:field="*{capacidade}">
+            <div class="field__hint"><span class="field__help"></span><span class="field__error" th:text="${erros['capacidade']}"></span></div>
+          </div>
+          <div class="field" th:classappend="${erros.containsKey('cargaMaxima')} ? 'is-invalid'">
+            <label class="field__label" for="cargaMaxima">Carga máxima</label>
+            <input class="input" id="cargaMaxima" type="text" maxlength="60" placeholder="Ex.: 28.200 kg" th:field="*{cargaMaxima}">
+            <div class="field__hint"><span class="field__help"></span><span class="field__error" th:text="${erros['cargaMaxima']}"></span></div>
+          </div>
+          <div class="field" th:classappend="${erros.containsKey('tara')} ? 'is-invalid'">
+            <label class="field__label" for="tara">Tara</label>
+            <input class="input" id="tara" type="text" maxlength="60" placeholder="Ex.: 2.200 kg" th:field="*{tara}">
+            <div class="field__hint"><span class="field__help"></span><span class="field__error" th:text="${erros['tara']}"></span></div>
+          </div>
+        </div>
+        <div class="field" th:classappend="${erros.containsKey('destaque')} ? 'is-invalid'">
+          <label class="field__label" for="destaque">Destaque</label>
+          <input class="input" id="destaque" type="text" maxlength="120" placeholder="Ex.: Uso geral e armazenamento" th:field="*{destaque}">
+          <div class="field__hint"><span class="field__help">Linha "Destaque" da ficha técnica.</span><span class="field__error" th:text="${erros['destaque']}"></span></div>
+        </div>
+        <div class="field" th:classappend="${erros.containsKey('aplicacoes')} ? 'is-invalid'">
+          <label class="field__label" for="aplicacoes">Aplicações <span class="opt">Opcional</span></label>
+          <textarea class="textarea" id="aplicacoes" rows="3" maxlength="500" placeholder="Uma aplicação por linha" th:field="*{aplicacoes}"></textarea>
+          <div class="field__hint"><span class="field__help">Uma por linha. Exibidas na ficha técnica.</span><span class="field__error" th:text="${erros['aplicacoes']}"></span></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="admin-form__group">
+        <legend class="admin-form__legend"><span class="code">03</span>Imagem e status</legend>
+        <div class="field" th:classappend="${erros.containsKey('imagem')} ? 'is-invalid'">
+          <span class="field__label">Imagem</span>
+          <div class="admin-images" role="radiogroup" aria-label="Imagem do container">
+            <label class="admin-image" th:each="img : ${imagens}">
+              <input type="radio" th:field="*{imagem}" th:value="${img}">
+              <span class="admin-image__plate"><img class="photo-product" th:src="@{${img}}" alt="" loading="lazy"></span>
+              <span class="admin-image__name" th:text="${#strings.substringAfter(img, '/img/equipment/')}">20dc.jpg</span>
+            </label>
+          </div>
+          <div class="field__hint"><span class="field__help">Imagens disponíveis em /static/img/equipment.</span><span class="field__error" th:text="${erros['imagem']}"></span></div>
+        </div>
+        <div class="admin-form__grid">
+          <div class="field" th:classappend="${erros.containsKey('status')} ? 'is-invalid'">
+            <label class="field__label" for="status">Status</label>
+            <select class="select" id="status" th:field="*{status}">
+              <option value="ATIVO">Ativo — aparece no catálogo e pode ser cotado</option>
+              <option value="INATIVO">Inativo — oculto no catálogo e na cotação</option>
+            </select>
+            <div class="field__hint"><span class="field__help">Regra de negócio: só containers ativos podem ser cotados.</span><span class="field__error" th:text="${erros['status']}"></span></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="admin-form__footer">
+        <a class="link-arrow" th:href="@{/admin/containers}">Voltar à lista</a>
+        <div>
+          <a class="btn btn--ghost btn--sm" th:href="@{/admin/containers}">Cancelar</a>
+          <button class="btn btn--signal btn--sm" type="submit" th:text="${novo} ? 'Cadastrar container' : 'Salvar alterações'">Cadastrar container</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+<th:block th:replace="~{fragments/footer :: scripts(page='admin')}"></th:block>
+</body>
+</html>

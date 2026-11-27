@@ -1,11 +1,12 @@
 /* =========================================================================
    TROYA — pages/quote.js
    Formulário de cotação: validação em tempo real, máscara de telefone,
-   quantidade, progresso de preenchimento, prévia do equipamento e envio.
+   quantidade, progresso de preenchimento, prévia do container e envio.
 
    Modo de envio (atributo data-mode do <form>):
    - "demo"   → nenhum dado é enviado; o sucesso é simulado no navegador.
-   - "server" → após validar, o formulário é enviado normalmente (th:action).
+   - "server" → após validar, o formulário é enviado ao Spring Boot (th:action),
+                que valida novamente e grava no PostgreSQL.
    ========================================================================= */
 (function () {
   'use strict';
@@ -16,15 +17,18 @@
   if (!form) return;
 
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
+  // Campos localizados pelo id; os atributos name seguem o objeto Cotacao do backend
+  // (cliente.nome, itens[0].containerId, localEntrega...).
+  var byId = function (id) { return form.querySelector('#' + id); };
   var fields = {
-    nome: form.elements.nome,
-    empresa: form.elements.empresa,
-    email: form.elements.email,
-    telefone: form.elements.telefone,
-    equipamento: form.elements.equipamento,
-    quantidade: form.elements.quantidade,
-    local: form.elements.local,
-    mensagem: form.elements.mensagem
+    nome: byId('nome'),
+    empresa: byId('empresa'),
+    email: byId('email'),
+    telefone: byId('telefone'),
+    container: byId('container'),
+    quantidade: byId('quantidade'),
+    local: byId('local'),
+    mensagem: byId('mensagem')
   };
 
   /* ---------- Regras de validação ---------- */
@@ -51,7 +55,7 @@
       if (digits.length < 10) return 'Informe o telefone completo com DDD.';
       return '';
     },
-    equipamento: function (v) { return v ? '' : 'Selecione o container de interesse.'; },
+    container: function (v) { return v ? '' : 'Selecione o container de interesse.'; },
     quantidade: function (v) {
       var n = Number(v);
       if (!v) return 'Informe a quantidade.';
@@ -66,7 +70,7 @@
     },
     mensagem: function (v) { return v.length > 1000 ? 'Limite de 1000 caracteres.' : ''; }
   };
-  var required = ['nome', 'empresa', 'email', 'telefone', 'equipamento', 'quantidade', 'local'];
+  var required = ['nome', 'empresa', 'email', 'telefone', 'container', 'quantidade', 'local'];
 
   function wrapOf(input) { return input.closest('[data-field]'); }
 
@@ -130,11 +134,11 @@
     barLabel.textContent = pct + '%';
   }
 
-  /* ---------- Prévia do equipamento ---------- */
+  /* ---------- Prévia do container ---------- */
   var pick = $('[data-pick]');
   var pickImg = $('[data-pick-img]');
   function updatePick() {
-    var opt = fields.equipamento.selectedOptions[0];
+    var opt = fields.container.selectedOptions[0];
     var has = opt && opt.value;
     var img = has ? opt.getAttribute('data-img') : '';
     $('[data-pick-code]').textContent = has ? opt.getAttribute('data-code') : '—';
@@ -181,12 +185,14 @@
     });
   });
 
-  /* ---------- Pré-seleção via URL (?equipamento=slug) ---------- */
-  var pre = new URLSearchParams(window.location.search).get('equipamento');
-  if (pre && fields.equipamento.querySelector('option[value="' + CSS.escape(pre) + '"]')) {
-    fields.equipamento.value = pre;
-    validate('equipamento', true);
+  /* ---------- Pré-seleção via URL (?container=id) ----------
+     No Spring Boot o servidor já entrega o container selecionado; isto cobre a
+     visualização estática do template. */
+  var pre = new URLSearchParams(window.location.search).get('container');
+  if (pre && !fields.container.value && fields.container.querySelector('option[value="' + CSS.escape(pre) + '"]')) {
+    fields.container.value = pre;
   }
+  if (fields.container.value && !wrapOf(fields.container).classList.contains('is-invalid')) validate('container', true);
   updateCounter();
   updateProgress();
   updatePick();
@@ -209,7 +215,11 @@
       return;
     }
 
-    if (form.getAttribute('data-mode') === 'server') return; // envio real (Spring Boot)
+    if (form.getAttribute('data-mode') === 'server') { // envio real (Spring Boot)
+      submitBtn.classList.add('is-loading');
+      submitLabel.textContent = 'Enviando…';
+      return;
+    }
 
     e.preventDefault();
     submitBtn.classList.add('is-loading');
@@ -218,7 +228,7 @@
   });
 
   function showSuccess() {
-    var opt = fields.equipamento.selectedOptions[0];
+    var opt = fields.container.selectedOptions[0];
     var data = [
       ['Empresa', fields.empresa.value.trim()],
       ['E-mail', fields.email.value.trim()],
@@ -241,6 +251,9 @@
     success.focus();
     window.scrollTo({ top: 0, behavior: Troya.reduceMotion ? 'auto' : 'smooth' });
   }
+
+  // Confirmação entregue pelo servidor após o envio (redirect com o resumo)
+  if (!success.hidden) success.focus();
 
   $('[data-new]').addEventListener('click', function () {
     form.reset();

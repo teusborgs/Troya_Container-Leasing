@@ -5,7 +5,7 @@
   Uso nas páginas:
     <head th:replace="~{fragments/header :: head(title='Catálogo', page='catalog')}">
     <header th:replace="~{fragments/header :: header(active='catalogo')}">
-  Valores de "active": home | quem-somos | catalogo | cotacao
+  Valores de "active": home | quem-somos | catalogo | cotacao | admin (nenhum link destacado)
 -->
 <head th:fragment="head(title, page)">
   <meta charset="UTF-8">
@@ -37,12 +37,12 @@
         <li><a class="nav__link" th:href="@{/}" th:classappend="${active == 'home'} ? 'is-active'" th:attr="aria-current=${active == 'home'} ? 'page'">Início</a></li>
         <li><a class="nav__link" th:href="@{/quem-somos}" th:classappend="${active == 'quem-somos'} ? 'is-active'" th:attr="aria-current=${active == 'quem-somos'} ? 'page'">Quem somos</a></li>
         <li><a class="nav__link" th:href="@{/catalogo}" th:classappend="${active == 'catalogo'} ? 'is-active'" th:attr="aria-current=${active == 'catalogo'} ? 'page'">Catálogo</a></li>
-        <li><a class="nav__link" th:href="@{/cotacao}" th:classappend="${active == 'cotacao'} ? 'is-active'" th:attr="aria-current=${active == 'cotacao'} ? 'page'">Cotação</a></li>
+        <li><a class="nav__link" th:href="@{/solicitar-cotacao}" th:classappend="${active == 'cotacao'} ? 'is-active'" th:attr="aria-current=${active == 'cotacao'} ? 'page'">Cotação</a></li>
       </ul>
     </nav>
 
     <div class="site-header__actions">
-      <a class="btn btn--signal btn--sm" th:href="@{/cotacao}">
+      <a class="btn btn--signal btn--sm" th:href="@{/solicitar-cotacao}">
         Solicitar cotação
         <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>

@@ -1,0 +1,9 @@
+# Arquivos que não precisam ir para a imagem Docker
+.git
+.config
+docs
+target
+node_modules
+*.md
+.env
+.env.*

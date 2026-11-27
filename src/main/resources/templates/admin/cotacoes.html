@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head(title='Cotações recebidas', page='admin')}">
+  <meta charset="UTF-8">
+  <title>Cotações recebidas — Troya</title>
+</head>
+<body class="page-admin" data-page="admin" id="topo">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header th:replace="~{fragments/header :: header(active='admin')}"></header>
+
+<main id="conteudo" class="admin">
+  <div class="container">
+
+    <div class="admin__head">
+      <div>
+        <nav class="page-hero__crumbs code" aria-label="Você está em">
+          <a th:href="@{/}">Início</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Gestão</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Cotações</span>
+        </nav>
+        <h1 class="h-1 admin__title">Cotações recebidas.</h1>
+        <p class="lead admin__lead">Solicitações enviadas pelo site, com o cliente e os containers de cada cotação (consulta das tabelas COTACAO, CLIENTE e COTACAO_ITEM).</p>
+      </div>
+    </div>
+
+    <div class="admin__bar">
+      <nav class="admin__tabs" aria-label="Seções da gestão">
+        <a class="chip" th:href="@{/admin/containers}">Containers</a>
+        <a class="chip is-active" aria-current="page" th:href="@{/admin/cotacoes}">Cotações <span class="chip__count" th:text="${#lists.size(cotacoes)}">0</span></a>
+      </nav>
+    </div>
+
+    <div class="admin-table-wrap" th:unless="${#lists.isEmpty(cotacoes)}">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Nº</th>
+            <th scope="col">Data</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Contato</th>
+            <th scope="col">Containers</th>
+            <th scope="col">Local</th>
+            <th scope="col">Mensagem</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="ct : ${cotacoes}">
+            <td class="num" th:text="${#numbers.formatInteger(ct.id, 4)}">0001</td>
+            <td class="num" th:text="${#temporals.format(ct.data, 'dd/MM/yyyy HH:mm')}">27/11/2026 10:00</td>
+            <td>
+              <span class="admin-table__name" th:text="${ct.cliente.nome}">Nome</span>
+              <span class="admin-table__sub" th:text="${ct.cliente.empresa}">Empresa</span>
+            </td>
+            <td>
+              <span class="admin-table__name" th:text="${ct.cliente.email}">email</span>
+              <span class="admin-table__sub" th:text="${ct.cliente.telefone}">telefone</span>
+            </td>
+            <td>
+              <ul class="admin-table__items" th:unless="${#lists.isEmpty(ct.itens)}">
+                <li th:each="i : ${ct.itens}">
+                  <span class="admin-table__name" th:text="${i.quantidade} + ' × ' + ${i.containerCodigo}">1 × 20' DC</span>
+                  <span class="admin-table__sub" th:text="${i.containerNome}">Container Dry 20'</span>
+                </li>
+              </ul>
+              <span class="admin-table__sub" th:if="${#lists.isEmpty(ct.itens)}">Precisa de orientação para escolher</span>
+            </td>
+            <td th:text="${ct.localEntrega}">Local</td>
+            <td class="admin-table__msg" th:text="${ct.mensagem} ?: '—'">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-empty" th:if="${#lists.isEmpty(cotacoes)}">
+      <p class="label label--signal">Nenhum registro</p>
+      <p class="h-3">Ainda não há cotações recebidas.</p>
+      <a class="btn btn--primary btn--sm" th:href="@{/solicitar-cotacao}">Abrir formulário de cotação</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+<th:block th:replace="~{fragments/footer :: scripts(page='admin')}"></th:block>
+</body>
+</html>

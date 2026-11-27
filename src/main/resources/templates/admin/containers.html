@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head(title='Gestão de containers', page='admin')}">
+  <meta charset="UTF-8">
+  <title>Gestão de containers — Troya</title>
+</head>
+<body class="page-admin" data-page="admin" id="topo">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header th:replace="~{fragments/header :: header(active='admin')}"></header>
+
+<main id="conteudo" class="admin">
+  <div class="container">
+
+    <div class="admin__head">
+      <div>
+        <nav class="page-hero__crumbs code" aria-label="Você está em">
+          <a th:href="@{/}">Início</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Gestão</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Containers</span>
+        </nav>
+        <h1 class="h-1 admin__title">Gestão de containers.</h1>
+        <p class="lead admin__lead">Cadastre, edite e exclua os containers do catálogo. Somente containers ativos aparecem no site e podem ser cotados.</p>
+      </div>
+      <a class="btn btn--signal" th:href="@{/admin/containers/novo}">
+        Novo container
+        <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <div class="admin__bar">
+      <nav class="admin__tabs" aria-label="Seções da gestão">
+        <a class="chip is-active" aria-current="page" th:href="@{/admin/containers}">Containers <span class="chip__count" th:text="${#lists.size(containers)}">8</span></a>
+        <a class="chip" th:href="@{/admin/cotacoes}">Cotações</a>
+      </nav>
+      <a class="link-arrow" th:href="@{/catalogo}">
+        Ver catálogo publicado
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <!-- Resultado da última operação (flash attribute após o redirect) -->
+    <p class="admin-alert" role="status" th:if="${sucesso}" th:text="${sucesso}">Container cadastrado com sucesso.</p>
+    <p class="admin-alert admin-alert--erro" role="alert" th:if="${erro}" th:text="${erro}">Não foi possível excluir.</p>
+
+    <!-- READ: lista carregada do PostgreSQL -->
+    <div class="admin-table-wrap" th:unless="${#lists.isEmpty(containers)}">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Imagem</th>
+            <th scope="col">Código</th>
+            <th scope="col">Container</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Tamanho</th>
+            <th scope="col">Status</th>
+            <th scope="col">Cotações</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${containers}" th:classappend="${destacar == c.id} ? 'is-highlight'">
+            <td><div class="admin-thumb"><img class="photo-product" th:src="@{${c.imagem}}" th:alt="${c.nome}" loading="lazy"></div></td>
+            <td class="num" th:text="${c.codigo}">20' DC</td>
+            <td>
+              <span class="admin-table__name" th:text="${c.nome}">Container Dry 20'</span>
+              <span class="admin-table__sub" th:text="${c.rotulo}">Dry</span>
+            </td>
+            <td th:text="${c.categoria == 'dry'} ? 'Dry' : (${c.categoria == 'refrigerado'} ? 'Refrigerado' : 'Especial')">Dry</td>
+            <td class="num" th:text="${c.tamanho} + ' pés'">20 pés</td>
+            <td><span class="status" th:classappend="${c.ativo} ? 'status--available'" th:text="${c.ativo} ? 'Ativo' : 'Inativo'">Ativo</span></td>
+            <td class="num" th:text="${totais[c.id] ?: 0}">0</td>
+            <td>
+              <div class="admin-actions">
+                <a class="btn btn--ghost btn--sm" th:href="@{/admin/containers/editar/{id}(id=${c.id})}">Editar</a>
+                <!-- DELETE: POST com confirmação; o servidor bloqueia se houver cotações -->
+                <form method="post" th:action="@{/admin/containers/excluir/{id}(id=${c.id})}"
+                      th:attr="data-confirm-delete=${c.codigo + ' — ' + c.nome}">
+                  <button class="btn btn--ghost btn--sm" type="submit">Excluir</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-empty" th:if="${#lists.isEmpty(containers)}">
+      <p class="label label--signal">Nenhum registro</p>
+      <p class="h-3">Não há containers cadastrados.</p>
+      <a class="btn btn--primary btn--sm" th:href="@{/admin/containers/novo}">Cadastrar container</a>
+    </div>
+  </div>
+</main>
+
+<!-- Confirmação de exclusão -->
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true" data-modal-confirm>
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__panel confirm">
+    <p class="label label--signal">Excluir container</p>
+    <h2 class="h-3" id="confirm-title" data-confirm-name>Container</h2>
+    <p class="muted">O registro será excluído do banco de dados e sairá do catálogo. Esta ação não pode ser desfeita.</p>
+    <div class="confirm__actions">
+      <button class="btn btn--ghost btn--sm" type="button" data-modal-close>Cancelar</button>
+      <button class="btn btn--signal btn--sm" type="button" data-confirm-ok>Excluir</button>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+<th:block th:replace="~{fragments/footer :: scripts(page='admin')}"></th:block>
+</body>
+</html>

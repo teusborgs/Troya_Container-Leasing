@@ -32,11 +32,11 @@
         <li><a class="nav__link" href="index.html">Início</a></li>
         <li><a class="nav__link" href="quem-somos.html">Quem somos</a></li>
         <li><a class="nav__link is-active" aria-current="page" href="catalogo.html">Catálogo</a></li>
-        <li><a class="nav__link" href="cotacao.html">Cotação</a></li>
+        <li><a class="nav__link" href="solicitar-cotacao.html">Cotação</a></li>
       </ul>
     </nav>
     <div class="site-header__actions">
-      <a class="btn btn--signal btn--sm" href="cotacao.html">
+      <a class="btn btn--signal btn--sm" href="solicitar-cotacao.html">
         Solicitar cotação
         <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -69,10 +69,10 @@
   <div class="catalog-bar" data-catalog-bar>
     <div class="container catalog-bar__inner">
       <div class="catalog-bar__group" role="group" aria-label="Filtrar por categoria">
-        <button class="chip" type="button" aria-pressed="true" data-filter-category="all">Todos <span class="chip__count" data-count="all">8</span></button>
-        <button class="chip" type="button" aria-pressed="false" data-filter-category="dry">Dry <span class="chip__count" data-count="dry">3</span></button>
-        <button class="chip" type="button" aria-pressed="false" data-filter-category="refrigerado">Refrigerados <span class="chip__count" data-count="refrigerado">2</span></button>
-        <button class="chip" type="button" aria-pressed="false" data-filter-category="especial">Especiais <span class="chip__count" data-count="especial">3</span></button>
+        <button class="chip" type="button" aria-pressed="true" data-filter-category="all">Todos <span class="chip__count" data-count="all" th:text="${#lists.size(containers)}">8</span></button>
+        <button class="chip" type="button" aria-pressed="false" data-filter-category="dry">Dry <span class="chip__count" data-count="dry" th:text="${#lists.size(containers.?[categoria == 'dry'])}">3</span></button>
+        <button class="chip" type="button" aria-pressed="false" data-filter-category="refrigerado">Refrigerados <span class="chip__count" data-count="refrigerado" th:text="${#lists.size(containers.?[categoria == 'refrigerado'])}">2</span></button>
+        <button class="chip" type="button" aria-pressed="false" data-filter-category="especial">Especiais <span class="chip__count" data-count="especial" th:text="${#lists.size(containers.?[categoria == 'especial'])}">3</span></button>
       </div>
 
       <div class="catalog-bar__right">
@@ -81,7 +81,7 @@
           <button type="button" aria-pressed="false" data-filter-size="20">20 pés</button>
           <button type="button" aria-pressed="false" data-filter-size="40">40 pés</button>
         </div>
-        <span class="catalog-bar__count code" aria-live="polite"><span data-result-count>8</span> containers</span>
+        <span class="catalog-bar__count code" aria-live="polite"><span data-result-count th:text="${#lists.size(containers)}">8</span> containers</span>
         <div class="segmented segmented--icons" role="group" aria-label="Modo de visualização">
           <button type="button" aria-pressed="true" data-view="grid" aria-label="Visualizar em grade" title="Grade">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
@@ -100,22 +100,19 @@
 
       <!--
         INTEGRAÇÃO SPRING BOOT
-        Cada <article class="equip"> representa um equipamento de ${equipamentos}.
-        O primeiro item contém os atributos th:* e é repetido pelo th:each;
-        os demais itens são apenas protótipos estáticos (th:remove="all").
-        Campos esperados: slug, codigo, nome, categoria (dry|refrigerado|especial),
-        categoriaLabel, tamanho (20|40), descricao, imagem, disponibilidade, disponivel (boolean),
-        dimensoesExternas, dimensoesInternas, capacidade, cargaMaxima, tara, destaque, aplicacoes (lista).
+        Cada <article class="equip"> é um container ATIVO da tabela CONTAINER (${containers}),
+        enviado pelo MenuController. O primeiro item contém os atributos th:* e é repetido
+        pelo th:each; os demais são apenas protótipos estáticos (th:remove="all").
       -->
-      <div class="catalog__grid" data-catalog-grid>
+      <div class="catalog__grid" data-catalog-grid th:unless="${#lists.isEmpty(containers)}">
 
         <!-- 20' DC -->
         <article class="equip" id="eq-20dc" data-equip data-slug="20dc" data-category="dry" data-size="20"
-                 th:each="e : ${equipamentos}" th:id="'eq-' + ${e.slug}"
-                 th:attr="data-slug=${e.slug},data-category=${e.categoria},data-size=${e.tamanho}">
+                 th:each="c : ${containers}" th:id="'eq-' + ${c.slug}"
+                 th:attr="data-slug=${c.slug},data-category=${c.categoria},data-size=${c.tamanho}">
           <div class="equip__media">
-            <img class="photo-product" src="../static/img/equipment/20dc.jpg" th:src="@{${e.imagem}}" th:alt="${e.nome}" alt="Container Dry 20'" width="1200" height="900" loading="lazy">
-            <span class="equip__code code" th:text="${e.codigo}">20' DC</span>
+            <img class="photo-product" src="../static/img/equipment/20dc.jpg" th:src="@{${c.imagem}}" th:alt="${c.nome}" alt="Container Dry 20'" width="1200" height="900" loading="lazy">
+            <span class="equip__code code" th:text="${c.codigo}">20' DC</span>
             <label class="equip__compare">
               <input type="checkbox" data-compare>
               <span class="equip__compare-box" aria-hidden="true"></span>
@@ -125,19 +122,20 @@
           </div>
           <div class="equip__body">
             <div class="equip__top">
-              <span class="label" th:text="${e.categoriaLabel}">Dry</span>
-              <span class="status" th:classappend="${e.disponivel} ? 'status--available'" th:text="${e.disponibilidade}">Sob consulta</span>
+              <span class="label" th:text="${c.rotulo}">Dry</span>
+              <span class="status">Sob consulta</span>
             </div>
-            <h2 class="equip__name" th:text="${e.nome}">Container Dry 20'</h2>
-            <p class="equip__desc" th:text="${e.descricao}">Container padrão de 20 pés, versátil para armazenamento, apoio à construção civil e uso operacional.</p>
+            <h2 class="equip__name" th:text="${c.nome}">Container Dry 20'</h2>
+            <p class="equip__desc" th:text="${c.descricao}">Container padrão de 20 pés, versátil para armazenamento, apoio à construção civil e uso operacional.</p>
             <dl class="equip__specs">
-              <div><dt>Interno</dt><dd th:text="${e.dimensoesInternas}">5,90 × 2,35 × 2,39 m</dd></div>
-              <div><dt>Capacidade</dt><dd th:text="${e.capacidade}">33,2 m³</dd></div>
-              <div><dt>Carga máx.</dt><dd th:text="${e.cargaMaxima}">28.200 kg</dd></div>
+              <!-- Sem medida numérica (ex.: "Tanque cilíndrico", "Plataforma aberta"), o rótulo passa a ser "Formato" -->
+              <div><dt th:text="${c.dimensoesInternas matches '.*[0-9].*'} ? 'Interno' : 'Formato'">Interno</dt><dd th:text="${c.dimensoesInternas}">5,90 × 2,35 × 2,39 m</dd></div>
+              <div><dt th:text="${c.capacidade matches '.*[0-9].*'} ? 'Capacidade' : 'Formato'">Capacidade</dt><dd th:text="${c.capacidade}">33,2 m³</dd></div>
+              <div><dt>Carga máx.</dt><dd th:text="${c.cargaMaxima}">28.200 kg</dd></div>
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=20dc" th:href="@{/cotacao(equipamento=${e.slug})}">
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=1" th:href="@{/solicitar-cotacao(container=${c.id})}">
                 Solicitar cotação
                 <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </a>
@@ -145,15 +143,15 @@
           </div>
           <div class="equip__sheet" hidden>
             <dl data-sheet>
-              <div><dt>Dimensões externas</dt><dd th:text="${e.dimensoesExternas}">6,06 × 2,44 × 2,59 m</dd></div>
-              <div><dt>Dimensões internas</dt><dd th:text="${e.dimensoesInternas}">5,90 × 2,35 × 2,39 m</dd></div>
-              <div><dt>Capacidade</dt><dd th:text="${e.capacidade}">33,2 m³</dd></div>
-              <div><dt>Carga máxima</dt><dd th:text="${e.cargaMaxima}">28.200 kg</dd></div>
-              <div><dt>Tara</dt><dd th:text="${e.tara}">2.200 kg</dd></div>
-              <div><dt>Destaque</dt><dd th:text="${e.destaque}">Uso geral e armazenamento</dd></div>
+              <div><dt>Dimensões externas</dt><dd th:text="${c.dimensoesExternas}">6,06 × 2,44 × 2,59 m</dd></div>
+              <div><dt>Dimensões internas</dt><dd th:text="${c.dimensoesInternas}">5,90 × 2,35 × 2,39 m</dd></div>
+              <div><dt>Capacidade</dt><dd th:text="${c.capacidade}">33,2 m³</dd></div>
+              <div><dt>Carga máxima</dt><dd th:text="${c.cargaMaxima}">28.200 kg</dd></div>
+              <div><dt>Tara</dt><dd th:text="${c.tara}">2.200 kg</dd></div>
+              <div><dt>Destaque</dt><dd th:text="${c.destaque}">Uso geral e armazenamento</dd></div>
             </dl>
             <ul data-applications>
-              <li th:each="a : ${e.aplicacoes}" th:text="${a}">Armazenamento de materiais</li>
+              <li th:each="a : ${c.aplicacoesLista}" th:text="${a}">Armazenamento de materiais</li>
               <li th:remove="all">Apoio à construção civil</li>
               <li th:remove="all">Almoxarifado temporário</li>
             </ul>
@@ -179,7 +177,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=40dc">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=2">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -214,7 +212,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=40hc">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=3">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -249,7 +247,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=20rf">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=4">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -284,7 +282,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=40rh">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=5">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -319,7 +317,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=20ot">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=6">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -354,7 +352,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=20tk">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=7">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -389,7 +387,7 @@
             </dl>
             <div class="equip__actions">
               <button class="btn btn--ghost btn--sm" type="button" data-details>Ficha técnica</button>
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=40fr">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=8">Solicitar cotação <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="equip__sheet" hidden>
@@ -406,7 +404,14 @@
         </article>
       </div>
 
-      <!-- Estado vazio -->
+      <!-- Nenhum container ativo no banco -->
+      <div class="catalog__empty" th:if="${#lists.isEmpty(containers)}" hidden th:attr="hidden=${null}">
+        <p class="label label--signal">Catálogo</p>
+        <p class="h-3">Nenhum container disponível no momento.</p>
+        <a class="btn btn--ghost btn--sm" href="solicitar-cotacao.html" th:href="@{/solicitar-cotacao}">Descrever necessidade</a>
+      </div>
+
+      <!-- Estado vazio dos filtros -->
       <div class="catalog__empty" data-empty hidden>
         <p class="label label--signal">Nenhum resultado</p>
         <p class="h-3">Não há containers para essa combinação de filtros.</p>
@@ -429,7 +434,7 @@
         <h2 class="h-2" id="custom-title">Não encontrou o container ideal?</h2>
       </div>
       <p class="muted">Descreva a sua necessidade na solicitação de cotação. A equipe comercial avalia a demanda e indica a solução mais adequada.</p>
-      <a class="btn btn--primary" href="cotacao.html" th:href="@{/cotacao}">
+      <a class="btn btn--primary" href="solicitar-cotacao.html" th:href="@{/solicitar-cotacao}">
         Descrever necessidade
         <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -474,7 +479,7 @@
         <ul class="details__apps" data-d-apps></ul>
       </div>
       <div class="details__actions">
-        <a class="btn btn--signal btn--sm" href="cotacao.html" data-d-quote>
+        <a class="btn btn--signal btn--sm" href="solicitar-cotacao.html" data-d-quote>
           Solicitar cotação
           <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -513,7 +518,7 @@
         </a>
         <p>Locação de containers para empresas, construção civil, indústrias e operações logísticas.</p>
         <div>
-          <a class="btn btn--primary btn--sm" href="cotacao.html">
+          <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html">
             Solicitar cotação
             <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -525,7 +530,7 @@
           <li><a href="index.html">Início</a></li>
           <li><a href="quem-somos.html">Quem somos</a></li>
           <li><a href="catalogo.html">Catálogo</a></li>
-          <li><a href="cotacao.html">Solicitar cotação</a></li>
+          <li><a href="solicitar-cotacao.html">Solicitar cotação</a></li>
         </ul>
       </div>
       <div class="site-footer__col">
@@ -539,7 +544,7 @@
       <div class="site-footer__col">
         <h3 class="label">Atendimento</h3>
         <ul>
-          <li><a href="cotacao.html">Cotação online</a></li>
+          <li><a href="solicitar-cotacao.html">Cotação online</a></li>
           <li><a href="catalogo.html">Consultar containers</a></li>
         </ul>
       </div>

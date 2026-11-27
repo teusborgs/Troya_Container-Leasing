@@ -32,11 +32,11 @@
         <li><a class="nav__link is-active" aria-current="page" href="index.html">Início</a></li>
         <li><a class="nav__link" href="quem-somos.html">Quem somos</a></li>
         <li><a class="nav__link" href="catalogo.html">Catálogo</a></li>
-        <li><a class="nav__link" href="cotacao.html">Cotação</a></li>
+        <li><a class="nav__link" href="solicitar-cotacao.html">Cotação</a></li>
       </ul>
     </nav>
     <div class="site-header__actions">
-      <a class="btn btn--signal btn--sm" href="cotacao.html">
+      <a class="btn btn--signal btn--sm" href="solicitar-cotacao.html">
         Solicitar cotação
         <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -65,7 +65,7 @@
           que precisam de estruturas funcionais, resistentes e adequadas à sua rotina.
         </p>
         <div class="hero__actions" data-hero-in>
-          <a class="btn btn--primary" href="cotacao.html" th:href="@{/cotacao}">
+          <a class="btn btn--primary" href="solicitar-cotacao.html" th:href="@{/solicitar-cotacao}">
             Solicitar cotação
             <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -73,29 +73,30 @@
         </div>
       </div>
 
-      <!-- Vitrine rotativa: equipamentos em destaque (dados virão de ${destaques}) -->
-      <aside class="hero-spot" aria-label="Container em destaque" data-spot>
+      <!-- Vitrine rotativa: containers ativos em destaque (${vitrine}, vindo do PostgreSQL) -->
+      <aside class="hero-spot" aria-label="Container em destaque" data-spot
+             th:unless="${#lists.isEmpty(vitrine)}" th:with="v=${vitrine[0]}">
         <div class="hero-spot__head">
           <span class="label">Em destaque</span>
-          <span class="hero-spot__index code"><span data-spot-current>01</span> / <span data-spot-total>04</span></span>
+          <span class="hero-spot__index code"><span data-spot-current>01</span> / <span data-spot-total th:text="${#numbers.formatInteger(#lists.size(vitrine), 2)}">04</span></span>
         </div>
-        <a class="hero-spot__plate" href="catalogo.html#eq-40hc" data-spot-link>
-          <img class="photo-product" src="../static/img/equipment/40hc.jpg" alt="" width="1200" height="900" data-spot-img>
+        <a class="hero-spot__plate" href="catalogo.html#eq-40hc" data-spot-link th:href="@{/catalogo} + '#eq-' + ${v.slug}">
+          <img class="photo-product" src="../static/img/equipment/40hc.jpg" alt="" width="1200" height="900" data-spot-img th:src="@{${v.imagem}}">
           <span class="corners" aria-hidden="true"><i></i></span>
         </a>
         <div class="hero-spot__meta">
-          <span class="code accent" data-spot-code>40' HC</span>
-          <span class="hero-spot__name" data-spot-name>Container High Cube 40'</span>
+          <span class="code accent" data-spot-code th:text="${v.codigo}">40' HC</span>
+          <span class="hero-spot__name" data-spot-name th:text="${v.nome}">Container High Cube 40'</span>
         </div>
         <div class="hero-spot__progress" aria-hidden="true"><span data-spot-bar></span></div>
 
         <ul class="hero-spot__data" hidden>
-          <li th:each="d : ${destaques}" th:remove="all-but-first"
+          <li th:each="d : ${vitrine}"
               data-code="40' HC" data-name="Container High Cube 40'" data-img="../static/img/equipment/40hc.jpg" data-href="catalogo.html#eq-40hc"
-              th:attr="data-code=${d.codigo},data-name=${d.nome},data-img=@{${d.imagem}},data-href=@{/catalogo(equipamento=${d.slug})}"></li>
-          <li data-code="20' RF" data-name="Container Reefer 20'" data-img="../static/img/equipment/20rf.jpg" data-href="catalogo.html#eq-20rf"></li>
-          <li data-code="20' OT" data-name="Container Open Top 20'" data-img="../static/img/equipment/20ot.jpg" data-href="catalogo.html#eq-20ot"></li>
-          <li data-code="40' FR" data-name="Flat Rack 40'" data-img="../static/img/equipment/40fr.jpg" data-href="catalogo.html#eq-40fr"></li>
+              th:attr="data-code=${d.codigo},data-name=${d.nome},data-img=@{${d.imagem}},data-href=@{/catalogo} + '#eq-' + ${d.slug}"></li>
+          <li th:remove="all" data-code="20' RF" data-name="Container Reefer 20'" data-img="../static/img/equipment/20rf.jpg" data-href="catalogo.html#eq-20rf"></li>
+          <li th:remove="all" data-code="20' OT" data-name="Container Open Top 20'" data-img="../static/img/equipment/20ot.jpg" data-href="catalogo.html#eq-20ot"></li>
+          <li th:remove="all" data-code="40' FR" data-name="Flat Rack 40'" data-img="../static/img/equipment/40fr.jpg" data-href="catalogo.html#eq-40fr"></li>
         </ul>
       </aside>
     </div>
@@ -178,57 +179,58 @@
       </div>
 
       <div class="showroom__body">
-        <!-- Lista de destaques (th:each sobre ${destaques}) -->
+        <!-- Lista de destaques: containers ativos vindos do PostgreSQL (${destaques}) -->
         <ol class="showroom__list reveal" role="tablist" aria-label="Containers em destaque">
-          <li th:each="d, it : ${destaques}" th:remove="all-but-first">
+          <li th:each="d, it : ${destaques}">
             <button class="showroom__item is-active" type="button" role="tab" aria-selected="true"
+                    th:class="${it.first} ? 'showroom\_\_item is-active' : 'showroom\_\_item'"
                     data-code="40' HC"
                     data-name="Container High Cube 40'"
                     data-img="../static/img/equipment/40hc.jpg"
                     data-desc="Versão com maior altura interna do container de 40 pés, indicada para volumes maiores e cargas de maior altura."
                     data-spec1="12,03 × 2,35 × 2,69 m" data-spec2="76,3 m³" data-spec3="26.500 kg"
-                    data-slug="40hc"
-                    th:attr="data-code=${d.codigo},data-name=${d.nome},data-img=@{${d.imagem}},data-desc=${d.descricao},data-spec1=${d.dimensoesInternas},data-spec2=${d.capacidade},data-spec3=${d.cargaMaxima},data-slug=${d.slug}">
+                    data-slug="40hc" data-id="3"
+                    th:attr="aria-selected=${it.first},data-code=${d.codigo},data-name=${d.nome},data-img=@{${d.imagem}},data-desc=${d.descricao},data-spec1=${d.dimensoesInternas},data-spec2=${d.capacidade},data-spec3=${d.cargaMaxima},data-slug=${d.slug},data-id=${d.id}">
               <span class="showroom__num code" th:text="${#numbers.formatInteger(it.count, 2)}">01</span>
               <span class="showroom__name" th:text="${d.nome}">Container High Cube 40'</span>
               <span class="showroom__code code" th:text="${d.codigo}">40' HC</span>
             </button>
           </li>
-          <li>
+          <li th:remove="all">
             <button class="showroom__item" type="button" role="tab" aria-selected="false"
                     data-code="20' DC" data-name="Container Dry 20'" data-img="../static/img/equipment/20dc.jpg"
                     data-desc="Container padrão de 20 pés, versátil para armazenamento, apoio à construção civil e uso operacional."
-                    data-spec1="5,90 × 2,35 × 2,39 m" data-spec2="33,2 m³" data-spec3="28.200 kg" data-slug="20dc">
+                    data-spec1="5,90 × 2,35 × 2,39 m" data-spec2="33,2 m³" data-spec3="28.200 kg" data-slug="20dc" data-id="1">
               <span class="showroom__num code">02</span>
               <span class="showroom__name">Container Dry 20'</span>
               <span class="showroom__code code">20' DC</span>
             </button>
           </li>
-          <li>
+          <li th:remove="all">
             <button class="showroom__item" type="button" role="tab" aria-selected="false"
                     data-code="20' RF" data-name="Container Reefer 20'" data-img="../static/img/equipment/20rf.jpg"
                     data-desc="Container refrigerado com unidade de controle de temperatura, para operações que exigem ambiente climatizado."
-                    data-spec1="5,44 × 2,29 × 2,27 m" data-spec2="28,3 m³" data-spec3="27.400 kg" data-slug="20rf">
+                    data-spec1="5,44 × 2,29 × 2,27 m" data-spec2="28,3 m³" data-spec3="27.400 kg" data-slug="20rf" data-id="4">
               <span class="showroom__num code">03</span>
               <span class="showroom__name">Container Reefer 20'</span>
               <span class="showroom__code code">20' RF</span>
             </button>
           </li>
-          <li>
+          <li th:remove="all">
             <button class="showroom__item" type="button" role="tab" aria-selected="false"
                     data-code="20' TK" data-name="Container Tanque ISO 20'" data-img="../static/img/equipment/20tk.jpg"
                     data-desc="Tanque cilíndrico em estrutura ISO para armazenamento e movimentação de líquidos a granel."
-                    data-spec1="Tanque cilíndrico" data-spec2="21.000 – 26.000 L" data-spec3="Sob consulta" data-slug="20tk">
+                    data-spec1="Tanque cilíndrico" data-spec2="21.000 – 26.000 L" data-spec3="Sob consulta" data-slug="20tk" data-id="7">
               <span class="showroom__num code">04</span>
               <span class="showroom__name">Container Tanque ISO 20'</span>
               <span class="showroom__code code">20' TK</span>
             </button>
           </li>
-          <li>
+          <li th:remove="all">
             <button class="showroom__item" type="button" role="tab" aria-selected="false"
                     data-code="40' FR" data-name="Flat Rack 40'" data-img="../static/img/equipment/40fr.jpg"
                     data-desc="Plataforma com cabeceiras, indicada para cargas de grandes dimensões ou fora de padrão."
-                    data-spec1="12,06 × 2,40 × 1,95 m" data-spec2="Plataforma aberta" data-spec3="40.000 kg" data-slug="40fr">
+                    data-spec1="12,06 × 2,40 × 1,95 m" data-spec2="Plataforma aberta" data-spec3="40.000 kg" data-slug="40fr" data-id="8">
               <span class="showroom__num code">05</span>
               <span class="showroom__name">Flat Rack 40'</span>
               <span class="showroom__code code">40' FR</span>
@@ -236,28 +238,29 @@
           </li>
         </ol>
 
-        <div class="showroom__stage reveal" style="--d: 100ms" role="tabpanel" aria-live="polite">
+        <div class="showroom__stage reveal" style="--d: 100ms" role="tabpanel" aria-live="polite"
+             th:if="${!#lists.isEmpty(destaques)}" th:with="p=${destaques[0]}">
           <div class="showroom__plate">
-            <span class="showroom__watermark" data-stage-code>40' HC</span>
-            <img class="photo-product showroom__img" src="../static/img/equipment/40hc.jpg" alt="Container High Cube 40'" width="1200" height="900" data-stage-img>
+            <span class="showroom__watermark" data-stage-code th:text="${p.codigo}">40' HC</span>
+            <img class="photo-product showroom__img" src="../static/img/equipment/40hc.jpg" alt="Container High Cube 40'" width="1200" height="900" data-stage-img th:src="@{${p.imagem}}" th:alt="${p.nome}">
             <span class="corners corners--ink" aria-hidden="true"><i></i></span>
           </div>
           <div class="showroom__info">
             <div class="showroom__info-main">
-              <h3 class="h-3" data-stage-name>Container High Cube 40'</h3>
-              <p class="muted" data-stage-desc>Versão com maior altura interna do container de 40 pés, indicada para volumes maiores e cargas de maior altura.</p>
+              <h3 class="h-3" data-stage-name th:text="${p.nome}">Container High Cube 40'</h3>
+              <p class="muted" data-stage-desc th:text="${p.descricao}">Versão com maior altura interna do container de 40 pés, indicada para volumes maiores e cargas de maior altura.</p>
             </div>
             <dl class="spec-row">
-              <div><dt class="label">Dimensões internas</dt><dd data-stage-spec1>12,03 × 2,35 × 2,69 m</dd></div>
-              <div><dt class="label">Capacidade</dt><dd data-stage-spec2>76,3 m³</dd></div>
-              <div><dt class="label">Carga máxima</dt><dd data-stage-spec3>26.500 kg</dd></div>
+              <div><dt class="label">Dimensões internas</dt><dd data-stage-spec1 th:text="${p.dimensoesInternas}">12,03 × 2,35 × 2,69 m</dd></div>
+              <div><dt class="label">Capacidade</dt><dd data-stage-spec2 th:text="${p.capacidade}">76,3 m³</dd></div>
+              <div><dt class="label">Carga máxima</dt><dd data-stage-spec3 th:text="${p.cargaMaxima}">26.500 kg</dd></div>
             </dl>
             <div class="showroom__actions">
-              <a class="btn btn--primary btn--sm" href="cotacao.html?equipamento=40hc" data-stage-quote data-base="cotacao.html" th:data-base="@{/cotacao}" th:href="@{/cotacao(equipamento=40hc)}">
+              <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html?container=3" data-stage-quote data-base="solicitar-cotacao.html" th:data-base="@{/solicitar-cotacao}" th:href="@{/solicitar-cotacao(container=${p.id})}">
                 Solicitar cotação
                 <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </a>
-              <a class="btn btn--ghost btn--sm" href="catalogo.html#eq-40hc" data-stage-link data-base="catalogo.html" th:data-base="@{/catalogo}" th:href="@{/catalogo} + '#eq-40hc'">Ver no catálogo</a>
+              <a class="btn btn--ghost btn--sm" href="catalogo.html#eq-40hc" data-stage-link data-base="catalogo.html" th:data-base="@{/catalogo}" th:href="@{/catalogo} + '#eq-' + ${p.slug}">Ver no catálogo</a>
             </div>
           </div>
         </div>
@@ -354,7 +357,7 @@
             <h2 class="cta__title" id="cta-title" style="margin-top: 20px">Precisa de containers para a sua operação?</h2>
           </div>
           <div class="cta__actions">
-            <a class="btn btn--signal" href="cotacao.html" th:href="@{/cotacao}">
+            <a class="btn btn--signal" href="solicitar-cotacao.html" th:href="@{/solicitar-cotacao}">
               Solicitar cotação
               <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
@@ -380,7 +383,7 @@
         </a>
         <p>Locação de containers para empresas, construção civil, indústrias e operações logísticas.</p>
         <div>
-          <a class="btn btn--primary btn--sm" href="cotacao.html">
+          <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html">
             Solicitar cotação
             <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -392,7 +395,7 @@
           <li><a href="index.html">Início</a></li>
           <li><a href="quem-somos.html">Quem somos</a></li>
           <li><a href="catalogo.html">Catálogo</a></li>
-          <li><a href="cotacao.html">Solicitar cotação</a></li>
+          <li><a href="solicitar-cotacao.html">Solicitar cotação</a></li>
         </ul>
       </div>
       <div class="site-footer__col">
@@ -406,7 +409,7 @@
       <div class="site-footer__col">
         <h3 class="label">Atendimento</h3>
         <ul>
-          <li><a href="cotacao.html">Cotação online</a></li>
+          <li><a href="solicitar-cotacao.html">Cotação online</a></li>
           <li><a href="catalogo.html">Consultar containers</a></li>
         </ul>
       </div>

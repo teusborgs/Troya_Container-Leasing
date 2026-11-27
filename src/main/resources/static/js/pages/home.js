@@ -1,6 +1,6 @@
 /* =========================================================================
    TROYA — pages/home.js
-   Vitrine rotativa da hero e seletor de equipamentos (showroom).
+   Vitrine rotativa da hero e seletor de containers (showroom).
    Os dados são lidos dos atributos data-* do HTML, que no Spring Boot
    serão preenchidos pelo Thymeleaf a partir da lista ${destaques}.
    ========================================================================= */
@@ -83,7 +83,7 @@
     if (items.length > 1) runBar();
   }
 
-  /* ---------- Showroom: seletor de equipamentos ---------- */
+  /* ---------- Showroom: seletor de containers ---------- */
   var showroom = document.querySelector('[data-showroom]');
   if (showroom) {
     var tabs = Array.prototype.slice.call(showroom.querySelectorAll('.showroom__item'));
@@ -115,7 +115,7 @@
       stage.s1.textContent = d.spec1;
       stage.s2.textContent = d.spec2;
       stage.s3.textContent = d.spec3;
-      stage.quote.href = (stage.quote.dataset.base || 'cotacao.html') + '?equipamento=' + encodeURIComponent(d.slug);
+      stage.quote.href = (stage.quote.dataset.base || 'solicitar-cotacao.html') + '?container=' + encodeURIComponent(d.id);
       stage.link.href = (stage.link.dataset.base || 'catalogo.html') + '#eq-' + encodeURIComponent(d.slug);
       if (focus) tab.focus();
     }

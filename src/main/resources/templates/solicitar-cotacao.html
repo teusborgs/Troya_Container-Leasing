@@ -32,11 +32,11 @@
         <li><a class="nav__link" href="index.html">Início</a></li>
         <li><a class="nav__link" href="quem-somos.html">Quem somos</a></li>
         <li><a class="nav__link" href="catalogo.html">Catálogo</a></li>
-        <li><a class="nav__link is-active" aria-current="page" href="cotacao.html">Cotação</a></li>
+        <li><a class="nav__link is-active" aria-current="page" href="solicitar-cotacao.html">Cotação</a></li>
       </ul>
     </nav>
     <div class="site-header__actions">
-      <a class="btn btn--signal btn--sm" href="cotacao.html">
+      <a class="btn btn--signal btn--sm" href="solicitar-cotacao.html">
         Solicitar cotação
         <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -61,7 +61,7 @@
         e retorna com a proposta de locação.
       </p>
 
-      <!-- Prévia do equipamento selecionado -->
+      <!-- Prévia do container selecionado -->
       <div class="pick" data-pick>
         <div class="pick__plate">
           <img class="photo-product" src="" alt="" data-pick-img hidden>
@@ -85,15 +85,15 @@
     <section class="quote__main" aria-label="Formulário de cotação">
       <!--
         INTEGRAÇÃO SPRING BOOT
-        - th:action/th:object apontam para o controller futuro (POST /cotacao, objeto "cotacao").
-        - Os atributos name dos campos correspondem às propriedades esperadas no DTO:
-          nome, empresa, email, telefone, equipamento, quantidade, local, mensagem.
-        - data-mode="demo": o envio é simulado no navegador. Ao integrar, trocar para
-          data-mode="server" (ou usar th:data-mode="server") para o envio real.
-        - O Thymeleaf insere automaticamente o token CSRF quando th:action é utilizado.
+        - POST /solicitar-cotacao (MenuController). O formulário é ligado ao objeto Cotacao
+          (th:object): cliente.*, itens[0].containerId, itens[0].quantidade, localEntrega, mensagem.
+        - As opções de container são os registros ATIVOS do PostgreSQL (value = id do banco).
+        - data-mode="server": o JavaScript valida e então envia de verdade; o servidor valida
+          novamente (CotacaoService) e devolve os erros em ${erros}, sem perder os dados digitados.
       -->
       <form class="qform" id="form-cotacao" action="#" method="post" novalidate
-            th:action="@{/cotacao}" th:object="${cotacao}" data-mode="demo" data-quote-form>
+            th:action="@{/solicitar-cotacao}" th:object="${cotacao}" data-mode="server" data-quote-form
+            th:hidden="${resumo != null}">
 
         <div class="qform__progress" aria-hidden="true">
           <div class="qform__progress-head">
@@ -107,107 +107,117 @@
         <fieldset class="qform__group">
           <legend class="qform__legend"><span class="code">01</span> Dados de contato</legend>
           <div class="qform__row">
-            <div class="field" data-field>
+            <div class="field" data-field th:classappend="${erros.containsKey('nome')} ? 'is-invalid'">
               <label class="field__label" for="nome">Nome</label>
               <div class="field__control">
-                <input class="input" id="nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome completo" required minlength="3" maxlength="120" th:field="*{nome}">
+                <input class="input" id="nome" name="cliente.nome" type="text" autocomplete="name" placeholder="Seu nome completo" required minlength="3" maxlength="120" th:field="*{cliente.nome}">
                 <svg class="field__state icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
               </div>
-              <div class="field__hint"><span class="field__help">Como devemos chamar você.</span><span class="field__error" id="nome-erro" data-error></span></div>
+              <div class="field__hint"><span class="field__help">Como devemos chamar você.</span><span class="field__error" id="nome-erro" data-error th:text="${erros['nome']}"></span></div>
             </div>
-            <div class="field" data-field>
+            <div class="field" data-field th:classappend="${erros.containsKey('empresa')} ? 'is-invalid'">
               <label class="field__label" for="empresa">Empresa</label>
               <div class="field__control">
-                <input class="input" id="empresa" name="empresa" type="text" autocomplete="organization" placeholder="Nome da empresa" required minlength="2" maxlength="120" th:field="*{empresa}">
+                <input class="input" id="empresa" name="cliente.empresa" type="text" autocomplete="organization" placeholder="Nome da empresa" required minlength="2" maxlength="120" th:field="*{cliente.empresa}">
                 <svg class="field__state icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
               </div>
-              <div class="field__hint"><span class="field__help">Razão social ou nome fantasia.</span><span class="field__error" id="empresa-erro" data-error></span></div>
+              <div class="field__hint"><span class="field__help">Razão social ou nome fantasia.</span><span class="field__error" id="empresa-erro" data-error th:text="${erros['empresa']}"></span></div>
             </div>
           </div>
           <div class="qform__row">
-            <div class="field" data-field>
+            <div class="field" data-field th:classappend="${erros.containsKey('email')} ? 'is-invalid'">
               <label class="field__label" for="email">E-mail</label>
               <div class="field__control">
-                <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nome@empresa.com.br" required maxlength="160" th:field="*{email}">
+                <input class="input" id="email" name="cliente.email" type="email" autocomplete="email" inputmode="email" placeholder="nome@empresa.com.br" required maxlength="160" th:field="*{cliente.email}">
                 <svg class="field__state icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
               </div>
-              <div class="field__hint"><span class="field__help">Para o envio da proposta.</span><span class="field__error" id="email-erro" data-error></span></div>
+              <div class="field__hint"><span class="field__help">Para o envio da proposta.</span><span class="field__error" id="email-erro" data-error th:text="${erros['email']}"></span></div>
             </div>
-            <div class="field" data-field>
+            <div class="field" data-field th:classappend="${erros.containsKey('telefone')} ? 'is-invalid'">
               <label class="field__label" for="telefone">Telefone</label>
               <div class="field__control">
-                <input class="input" id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required maxlength="15" data-mask="phone" th:field="*{telefone}">
+                <input class="input" id="telefone" name="cliente.telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required maxlength="15" data-mask="phone" th:field="*{cliente.telefone}">
                 <svg class="field__state icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
               </div>
-              <div class="field__hint"><span class="field__help">Com DDD.</span><span class="field__error" id="telefone-erro" data-error></span></div>
+              <div class="field__hint"><span class="field__help">Com DDD.</span><span class="field__error" id="telefone-erro" data-error th:text="${erros['telefone']}"></span></div>
             </div>
           </div>
         </fieldset>
 
-        <!-- 02 — Equipamento -->
+        <!-- 02 — Container -->
         <fieldset class="qform__group">
           <legend class="qform__legend"><span class="code">02</span> Container e operação</legend>
           <div class="qform__row qform__row--equip">
-            <div class="field" data-field>
-              <label class="field__label" for="equipamento">Container de interesse</label>
+            <div class="field" data-field th:classappend="${erros.containsKey('container')} ? 'is-invalid'">
+              <label class="field__label" for="container">Container de interesse</label>
               <div class="field__control">
-                <!-- Opções futuras: th:each sobre ${equipamentos} agrupados por categoria -->
-                <select class="select" id="equipamento" name="equipamento" required th:field="*{equipamento}">
+                <!-- Opções: containers ATIVOS do banco, agrupados por categoria (value = id do registro) -->
+                <select class="select" id="container" name="itens[0].containerId" required th:field="*{itens[0].containerId}">
                   <option value="">Selecione um container</option>
-                  <optgroup label="Dry">
-                    <option value="20dc" data-code="20' DC" data-img="../static/img/equipment/20dc.jpg">Container Dry 20'</option>
-                    <option value="40dc" data-code="40' DC" data-img="../static/img/equipment/40dc.jpg">Container Dry 40'</option>
-                    <option value="40hc" data-code="40' HC" data-img="../static/img/equipment/40hc.jpg">Container High Cube 40'</option>
+                  <optgroup label="Dry" th:unless="${#lists.isEmpty(containers.?[categoria == 'dry'])}">
+                    <option th:each="c : ${containers.?[categoria == 'dry']}" th:value="${c.id}" th:text="${c.nome}"
+                            th:attr="data-code=${c.codigo},data-img=@{${c.imagem}}"
+                            value="1" data-code="20' DC" data-img="../static/img/equipment/20dc.jpg">Container Dry 20'</option>
+                    <option th:remove="all" value="2" data-code="40' DC" data-img="../static/img/equipment/40dc.jpg">Container Dry 40'</option>
+                    <option th:remove="all" value="3" data-code="40' HC" data-img="../static/img/equipment/40hc.jpg">Container High Cube 40'</option>
                   </optgroup>
-                  <optgroup label="Refrigerados">
-                    <option value="20rf" data-code="20' RF" data-img="../static/img/equipment/20rf.jpg">Container Reefer 20'</option>
-                    <option value="40rh" data-code="40' RH" data-img="../static/img/equipment/40rh.jpg">Container Reefer High Cube 40'</option>
+                  <optgroup label="Refrigerados" th:unless="${#lists.isEmpty(containers.?[categoria == 'refrigerado'])}">
+                    <option th:each="c : ${containers.?[categoria == 'refrigerado']}" th:value="${c.id}" th:text="${c.nome}"
+                            th:attr="data-code=${c.codigo},data-img=@{${c.imagem}}"
+                            value="4" data-code="20' RF" data-img="../static/img/equipment/20rf.jpg">Container Reefer 20'</option>
+                    <option th:remove="all" value="5" data-code="40' RH" data-img="../static/img/equipment/40rh.jpg">Container Reefer High Cube 40'</option>
                   </optgroup>
-                  <optgroup label="Especiais">
-                    <option value="20ot" data-code="20' OT" data-img="../static/img/equipment/20ot.jpg">Container Open Top 20'</option>
-                    <option value="20tk" data-code="20' TK" data-img="../static/img/equipment/20tk.jpg">Container Tanque ISO 20'</option>
-                    <option value="40fr" data-code="40' FR" data-img="../static/img/equipment/40fr.jpg">Flat Rack 40'</option>
+                  <optgroup label="Especiais" th:unless="${#lists.isEmpty(containers.?[categoria == 'especial'])}">
+                    <option th:each="c : ${containers.?[categoria == 'especial']}" th:value="${c.id}" th:text="${c.nome}"
+                            th:attr="data-code=${c.codigo},data-img=@{${c.imagem}}"
+                            value="6" data-code="20' OT" data-img="../static/img/equipment/20ot.jpg">Container Open Top 20'</option>
+                    <option th:remove="all" value="7" data-code="20' TK" data-img="../static/img/equipment/20tk.jpg">Container Tanque ISO 20'</option>
+                    <option th:remove="all" value="8" data-code="40' FR" data-img="../static/img/equipment/40fr.jpg">Flat Rack 40'</option>
                   </optgroup>
                   <optgroup label="Outros">
-                    <option value="outro" data-code="—">Preciso de orientação para escolher</option>
+                    <option value="0" th:value="${semContainer}" data-code="—">Preciso de orientação para escolher</option>
                   </optgroup>
                 </select>
               </div>
-              <div class="field__hint"><span class="field__help"><a class="qform__link" href="catalogo.html" th:href="@{/catalogo}">Consultar catálogo</a></span><span class="field__error" id="equipamento-erro" data-error></span></div>
+              <div class="field__hint"><span class="field__help"><a class="qform__link" href="catalogo.html" th:href="@{/catalogo}">Consultar catálogo</a></span><span class="field__error" id="container-erro" data-error th:text="${erros['container']}"></span></div>
             </div>
-            <div class="field" data-field>
+            <div class="field" data-field th:classappend="${erros.containsKey('quantidade')} ? 'is-invalid'">
               <label class="field__label" for="quantidade">Quantidade</label>
               <div class="stepper">
                 <button class="stepper__btn" type="button" data-step="-1" aria-label="Diminuir quantidade">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
                 </button>
-                <input class="input stepper__input" id="quantidade" name="quantidade" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required th:field="*{quantidade}">
+                <input class="input stepper__input" id="quantidade" name="itens[0].quantidade" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required th:field="*{itens[0].quantidade}">
                 <button class="stepper__btn" type="button" data-step="1" aria-label="Aumentar quantidade">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
                 </button>
               </div>
-              <div class="field__hint"><span class="field__help">Unidades.</span><span class="field__error" id="quantidade-erro" data-error></span></div>
+              <div class="field__hint"><span class="field__help">Unidades.</span><span class="field__error" id="quantidade-erro" data-error th:text="${erros['quantidade']}"></span></div>
             </div>
           </div>
-          <div class="field" data-field>
+          <div class="field" data-field th:classappend="${erros.containsKey('local')} ? 'is-invalid'">
             <label class="field__label" for="local">Local de utilização ou entrega</label>
             <div class="field__control">
-              <input class="input" id="local" name="local" type="text" autocomplete="address-level2" placeholder="Cidade / UF ou endereço da operação" required minlength="3" maxlength="200" th:field="*{local}">
+              <input class="input" id="local" name="localEntrega" type="text" autocomplete="address-level2" placeholder="Cidade / UF ou endereço da operação" required minlength="3" maxlength="200" th:field="*{localEntrega}">
               <svg class="field__state icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
             </div>
-            <div class="field__hint"><span class="field__help">Ajuda a equipe a avaliar a logística.</span><span class="field__error" id="local-erro" data-error></span></div>
+            <div class="field__hint"><span class="field__help">Ajuda a equipe a avaliar a logística.</span><span class="field__error" id="local-erro" data-error th:text="${erros['local']}"></span></div>
           </div>
         </fieldset>
 
         <!-- 03 — Mensagem -->
         <fieldset class="qform__group">
           <legend class="qform__legend"><span class="code">03</span> Detalhes adicionais</legend>
-          <div class="field" data-field>
+          <div class="field" data-field th:classappend="${erros.containsKey('mensagem')} ? 'is-invalid'">
             <label class="field__label" for="mensagem">Mensagem <span class="opt">Opcional</span></label>
             <textarea class="textarea" id="mensagem" name="mensagem" rows="5" maxlength="1000" placeholder="Período estimado de locação, finalidade de uso, prazos ou outras informações relevantes." th:field="*{mensagem}"></textarea>
-            <div class="field__hint"><span class="field__help">Quanto mais contexto, mais precisa a proposta.</span><span class="field__error" id="mensagem-erro" data-error></span><span class="code dim" data-counter>0/1000</span></div>
+            <div class="field__hint"><span class="field__help">Quanto mais contexto, mais precisa a proposta.</span><span class="field__error" id="mensagem-erro" data-error th:text="${erros['mensagem']}"></span><span class="code dim" data-counter>0/1000</span></div>
           </div>
         </fieldset>
+
+        <div class="field is-invalid" th:if="${erros.containsKey('geral')}" role="alert" hidden th:attr="hidden=${null}">
+          <span class="field__error" th:text="${erros['geral']}">Não foi possível registrar a solicitação.</span>
+        </div>
 
         <div class="qform__footer">
           <p class="qform__legal">Os dados informados serão utilizados exclusivamente para o retorno desta solicitação.</p>
@@ -219,14 +229,17 @@
       </form>
 
       <!-- Estado de sucesso -->
-      <div class="qsuccess" data-success hidden tabindex="-1" aria-labelledby="success-title">
+      <div class="qsuccess" data-success hidden tabindex="-1" aria-labelledby="success-title"
+           th:attr="hidden=${resumo == null ? 'hidden' : null}">
         <div class="qsuccess__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>
         </div>
         <p class="label label--signal">Solicitação registrada</p>
-        <h2 class="h-2" id="success-title">Obrigado, <span data-success-name></span>.</h2>
+        <h2 class="h-2" id="success-title">Obrigado, <span data-success-name th:text="${nomeCliente}"></span>.</h2>
         <p class="muted">Recebemos os dados da sua solicitação. A equipe comercial da Troya fará o contato pelo e-mail ou telefone informados.</p>
-        <dl class="qsuccess__summary" data-success-summary></dl>
+        <dl class="qsuccess__summary" data-success-summary>
+          <div th:each="linha : ${resumo}"><dt th:text="${linha.key}"></dt><dd th:text="${linha.value}"></dd></div>
+        </dl>
         <div class="qsuccess__actions">
           <a class="btn btn--primary btn--sm" href="catalogo.html" th:href="@{/catalogo}">Voltar ao catálogo</a>
           <button class="btn btn--ghost btn--sm" type="button" data-new>Nova solicitação</button>
@@ -247,7 +260,7 @@
         </a>
         <p>Locação de containers para empresas, construção civil, indústrias e operações logísticas.</p>
         <div>
-          <a class="btn btn--primary btn--sm" href="cotacao.html">
+          <a class="btn btn--primary btn--sm" href="solicitar-cotacao.html">
             Solicitar cotação
             <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -259,7 +272,7 @@
           <li><a href="index.html">Início</a></li>
           <li><a href="quem-somos.html">Quem somos</a></li>
           <li><a href="catalogo.html">Catálogo</a></li>
-          <li><a href="cotacao.html">Solicitar cotação</a></li>
+          <li><a href="solicitar-cotacao.html">Solicitar cotação</a></li>
         </ul>
       </div>
       <div class="site-footer__col">
@@ -273,7 +286,7 @@
       <div class="site-footer__col">
         <h3 class="label">Atendimento</h3>
         <ul>
-          <li><a href="cotacao.html">Cotação online</a></li>
+          <li><a href="solicitar-cotacao.html">Cotação online</a></li>
           <li><a href="catalogo.html">Consultar containers</a></li>
         </ul>
       </div>

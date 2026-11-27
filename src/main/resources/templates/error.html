@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!-- Página de erro padrão do Spring Boot (404, 500...), com a identidade do site. -->
+<head th:replace="~{fragments/header :: head(title=(${status == 404} ? 'Página não encontrada' : 'Erro'), page='admin')}">
+  <meta charset="UTF-8">
+  <title>Erro — Troya</title>
+</head>
+<body class="page-admin" data-page="error" id="topo">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header th:replace="~{fragments/header :: header(active='')}"></header>
+
+<main id="conteudo" class="admin">
+  <div class="container">
+    <div class="admin__head">
+      <div>
+        <p class="label label--signal" th:text="'Erro ' + ${status}">Erro</p>
+        <h1 class="h-1 admin__title" th:text="${status == 404} ? 'Página não encontrada.' : 'Algo não saiu como esperado.'">Página não encontrada.</h1>
+        <p class="lead admin__lead" th:text="${status == 404} ? 'O endereço acessado não existe ou foi alterado.' : 'Não foi possível concluir a solicitação. Tente novamente em instantes.'">O endereço acessado não existe.</p>
+      </div>
+    </div>
+    <div class="admin-actions" style="justify-content: flex-start">
+      <a class="btn btn--primary btn--sm" th:href="@{/}">Ir para o início</a>
+      <a class="btn btn--ghost btn--sm" th:href="@{/catalogo}">Ver catálogo</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/footer :: scripts(page='admin')}"></th:block>
+</body>
+</html>
