@@ -26,6 +26,13 @@
       </div>
     </div>
 
+    <div class="admin__bar">
+      <nav class="admin__tabs" aria-label="Seções da gestão">
+        <a class="chip is-active" th:href="@{/admin/containers}">Containers</a>
+        <a class="chip" th:href="@{/admin/cotacoes}">Cotações</a>
+      </nav>
+    </div>
+
     <p class="admin-alert admin-alert--erro" role="alert" th:unless="${#maps.isEmpty(erros)}"
        th:text="${erros.containsKey('geral')} ? ${erros['geral']} : 'Revise os campos destacados.'">Revise os campos destacados.</p>
 

@@ -9,7 +9,8 @@ o catálogo de containers e recebe solicitações de cotação. Tudo é gravado 
   `/admin/cotacoes` (consulta das cotações recebidas).
 
 **Publicado em:** https://troya-web.onrender.com
-(gestão: https://troya-web.onrender.com/admin/containers)
+(área administrativa: link **"Administrativo"** no rodapé de qualquer página, ou
+https://troya-web.onrender.com/admin/containers e https://troya-web.onrender.com/admin/cotacoes)
 
 > Plano gratuito do Render: depois de 15 minutos sem acesso o serviço "dorme" e a primeira
 > visita pode levar cerca de 1 minuto para carregar. Veja a [seção 12](#12-implantação-no-render-docker).
@@ -206,7 +207,9 @@ No Linux/macOS use `./mvnw` no lugar de `.\mvnw.cmd`.
 | **Gestão de containers (CRUD)** | http://localhost:8080/admin/containers |
 | Cotações recebidas | http://localhost:8080/admin/cotacoes |
 
-A gestão não tem login: a atividade não exige autenticação.
+A área administrativa **não tem login** (a atividade não exige autenticação). Ela é acessada
+pelo link discreto **"Administrativo"**, no rodapé de todas as páginas, ao lado de "Voltar ao topo".
+As abas **Containers** e **Cotações** levam de uma área para a outra.
 
 ### Rotas
 
@@ -221,6 +224,7 @@ A gestão não tem login: a atividade não exige autenticação.
 | GET | `/admin/containers/novo` | Formulário de cadastro |
 | POST | `/admin/containers/salvar` | Cadastra (id = 0) ou atualiza (id > 0) |
 | GET | `/admin/containers/editar/{id}` | Formulário de edição com os dados atuais |
+| POST | `/admin/containers/status/{id}` | Inativa um container ativo ou reativa um inativo |
 | POST | `/admin/containers/excluir/{id}` | Exclui (bloqueado se houver cotações) |
 | GET | `/admin/cotacoes` | Consulta das cotações com cliente e itens |
 
@@ -231,7 +235,9 @@ não reenvia o formulário.
 
 ## 7. Como testar o CRUD (demonstração)
 
-Acesse **http://localhost:8080/admin/containers**.
+Clique em **Administrativo** no rodapé do site (ou acesse **/admin/containers**).
+Cada linha da lista tem as ações **Ver** (abre o card no catálogo publicado), **Editar**,
+**Inativar/Ativar** e **Excluir**.
 
 1. **READ (consultar):** a tabela mostra os containers lidos do PostgreSQL, com status e
    o número de cotações de cada um. Confira em `/catalogo` que os ativos aparecem no site.
@@ -241,9 +247,11 @@ Acesse **http://localhost:8080/admin/containers**.
    - A lista volta com a mensagem de sucesso e a linha nova destacada; o container aparece no catálogo.
    - Um código já existente (ex.: `20' DC`) é recusado.
 3. **UPDATE (editar):** clique em **Editar** em uma linha. O formulário abre **com os dados atuais**.
-   Altere o nome (ou mude o status para **Inativo**) e salve. Com status Inativo, o container
-   some do catálogo e do formulário de cotação.
-4. **DELETE (excluir):** clique em **Excluir** e confirme na janela.
+   Altere o nome e salve: a lista volta com a linha atualizada destacada.
+4. **INATIVAR / ATIVAR:** clique em **Inativar**. O container some do catálogo e do formulário de
+   cotação (as cotações antigas continuam intactas). O botão vira **Ativar**, que o devolve ao site.
+   O status também pode ser trocado no formulário de edição.
+5. **DELETE (excluir):** clique em **Excluir** e confirme na janela.
    - Container **sem cotações**: é apagado do banco.
    - Container **que aparece em cotações**: a exclusão é **bloqueada** e uma mensagem explica
      o motivo, sugerindo inativá-lo. Para ver isso, faça antes uma cotação com ele.

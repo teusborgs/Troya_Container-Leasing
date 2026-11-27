@@ -115,6 +115,22 @@ public class ContainerService {
     }
 
     /**
+     * Inativa um container ativo ou reativa um inativo.
+     * Inativo: sai do catálogo e não pode mais ser cotado (as cotações antigas continuam intactas).
+     *
+     * @return o container com o novo status
+     */
+    public Container alternarStatus(int id) {
+        Container c = containerDAO.buscarPorId(id);
+        if (c == null) {
+            throw new IllegalStateException("Container não encontrado. Ele pode ter sido excluído.");
+        }
+        c.setStatus(c.isAtivo() ? Container.INATIVO : Container.ATIVO);
+        containerDAO.atualizarStatus(id, c.getStatus());
+        return c;
+    }
+
+    /**
      * Exclui um container. Se ele estiver em alguma cotação, a exclusão é bloqueada
      * para não comprometer a integridade das cotações já registradas.
      */

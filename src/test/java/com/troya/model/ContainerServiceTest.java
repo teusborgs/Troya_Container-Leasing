@@ -51,6 +51,18 @@ class ContainerServiceTest {
     }
 
     @Test
+    void alternarStatusInativaEReativa() {
+        Container c = container(4, "20' RF");
+        when(containerDAO.buscarPorId(4)).thenReturn(c);
+
+        assertEquals(Container.INATIVO, containerService.alternarStatus(4).getStatus());
+        verify(containerDAO).atualizarStatus(4, Container.INATIVO);
+
+        assertEquals(Container.ATIVO, containerService.alternarStatus(4).getStatus());
+        verify(containerDAO).atualizarStatus(4, Container.ATIVO);
+    }
+
+    @Test
     void excluirInexistenteInformaErro() {
         when(containerDAO.buscarPorId(99)).thenReturn(null);
         assertThrows(IllegalStateException.class, () -> containerService.excluir(99));

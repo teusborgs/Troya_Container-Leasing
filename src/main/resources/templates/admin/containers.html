@@ -22,7 +22,7 @@
           <span aria-current="page">Containers</span>
         </nav>
         <h1 class="h-1 admin__title">Gestão de containers.</h1>
-        <p class="lead admin__lead">Cadastre, edite e exclua os containers do catálogo. Somente containers ativos aparecem no site e podem ser cotados.</p>
+        <p class="lead admin__lead">Cadastre, visualize, edite, inative e exclua os containers do catálogo. Somente containers ativos aparecem no site e podem ser cotados.</p>
       </div>
       <a class="btn btn--signal" th:href="@{/admin/containers/novo}">
         Novo container
@@ -74,7 +74,12 @@
             <td class="num" th:text="${totais[c.id] ?: 0}">0</td>
             <td>
               <div class="admin-actions">
+                <a class="btn btn--ghost btn--sm" th:if="${c.ativo}" th:href="@{/catalogo} + '#eq-' + ${c.slug}" title="Ver no catálogo publicado">Ver</a>
                 <a class="btn btn--ghost btn--sm" th:href="@{/admin/containers/editar/{id}(id=${c.id})}">Editar</a>
+                <!-- Inativar / ativar: retira ou devolve o container ao catálogo e à cotação -->
+                <form method="post" th:action="@{/admin/containers/status/{id}(id=${c.id})}">
+                  <button class="btn btn--ghost btn--sm" type="submit" th:text="${c.ativo} ? 'Inativar' : 'Ativar'">Inativar</button>
+                </form>
                 <!-- DELETE: POST com confirmação; o servidor bloqueia se houver cotações -->
                 <form method="post" th:action="@{/admin/containers/excluir/{id}(id=${c.id})}"
                       th:attr="data-confirm-delete=${c.codigo + ' — ' + c.nome}">

@@ -87,6 +87,12 @@ public class ContainerDAO {
                 c.getAplicacoes(), c.getImagem(), c.getStatus(), c.getId());
     }
 
+    /** UPDATE — altera somente o status (ATIVO / INATIVO); devolve quantas linhas foram alteradas. */
+    public int atualizarStatus(int id, String status) {
+        String sql = "UPDATE container SET status = ? WHERE id = ?";
+        return jdbc.update(sql, status, id);
+    }
+
     /** DELETE — exclui pelo id; devolve quantas linhas foram apagadas. */
     public int excluir(int id) {
         String sql = "DELETE FROM container WHERE id = ?";

@@ -297,6 +297,9 @@
 }
 .back-top:hover { color: var(--text); }
 .back-top .icon { width: 13px; height: 13px; }
+.site-footer__aside { display: flex; align-items: center; gap: var(--s-5); }
+.site-footer__admin { color: var(--text-3); transition: color var(--t-fast); }
+.site-footer__admin:hover { color: var(--text); }
 
 /* ---------- Chips / filtros ---------- */
 .chip {

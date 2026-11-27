@@ -85,6 +85,20 @@ public class AdminController {
         return "redirect:/admin/containers";
     }
 
+    /** Inativar / ativar — alterna o status sem abrir o formulário. */
+    @PostMapping("/admin/containers/status/{id}")
+    public String alternarStatus(@PathVariable int id, RedirectAttributes redirect) {
+        try {
+            Container c = containerService.alternarStatus(id);
+            redirect.addFlashAttribute("sucesso", "Container " + c.getCodigo()
+                    + (c.isAtivo() ? " ativado: voltou ao catálogo e à cotação." : " inativado: saiu do catálogo e da cotação."));
+            redirect.addFlashAttribute("destacar", c.getId());
+        } catch (IllegalStateException e) {
+            redirect.addFlashAttribute("erro", e.getMessage());
+        }
+        return "redirect:/admin/containers";
+    }
+
     /** DELETE — exclui do banco, exceto se o container estiver em alguma cotação. */
     @PostMapping("/admin/containers/excluir/{id}")
     public String excluirContainer(@PathVariable int id, RedirectAttributes redirect) {
