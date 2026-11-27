@@ -8,6 +8,12 @@ o catálogo de containers e recebe solicitações de cotação. Tudo é gravado 
 - **Gestão:** `/admin/containers` (cadastrar, consultar, editar e excluir containers) e
   `/admin/cotacoes` (consulta das cotações recebidas).
 
+**Publicado em:** https://troya-web.onrender.com
+(gestão: https://troya-web.onrender.com/admin/containers)
+
+> Plano gratuito do Render: depois de 15 minutos sem acesso o serviço "dorme" e a primeira
+> visita pode levar cerca de 1 minuto para carregar. Veja a [seção 12](#12-implantação-no-render-docker).
+
 ---
 
 ## 1. Tecnologias
@@ -125,7 +131,30 @@ Os campos seguem exatamente o formulário real.
 
 ---
 
-## 5. Variáveis de ambiente
+## 5. Configuração (`application.yaml`) e variáveis de ambiente
+
+A conexão com o PostgreSQL é declarada no `src/main/resources/application.yaml`, no padrão
+das aulas. Os valores vêm de variáveis de ambiente (o valor depois de `:` é o padrão local):
+
+```yaml
+server:
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/troya}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-postgres.sql
+```
+
+O arquivo também define `encoding: UTF-8` para o script e a sessão só por cookie
+(`server.servlet.session.tracking-modes: cookie`), usada pelas mensagens após o redirect.
 
 As credenciais **não ficam no código**. O `application.yaml` lê:
 
@@ -368,24 +397,52 @@ exclusão; regras de negócio no servidor; envio de cotação com persistência;
 da transação com uma falha simulada. Também compararam as capturas de tela com o frontend
 aprovado: o visual ficou idêntico.
 
+### Testes em produção (Render)
+
+Após o deploy, os mesmos fluxos foram testados pela URL pública, sem acesso direto ao banco:
+as quatro páginas com CSS, JS, imagens e logotipo; menu e links do rodapé; o catálogo com os
+8 containers vindos do PostgreSQL; o CRUD completo com um registro de teste (criado, editado,
+inativado e excluído); a recusa de container inativo, inexistente e de quantidade 0 ou
+negativa; o envio de uma cotação com cliente, cotação e item persistidos; o bloqueio da
+exclusão de um container com cotação; e a permanência dos dados após um novo deploy.
+
 ---
 
 ## 12. Implantação no Render (Docker)
 
-O `Dockerfile` compila o projeto com Java 17 e o Maven Wrapper (`./mvnw -B package`), gera
-`target/troya.jar` e executa `java -jar troya.jar`.
+O `Dockerfile` compila o projeto com Java 17 e o Maven Wrapper (`./mvnw -B package`, que também
+roda os testes), gera `target/troya.jar` e executa `java -jar troya.jar`.
+
+### Implantação atual
+
+| Item | Configuração |
+|---|---|
+| URL pública | https://troya-web.onrender.com |
+| Web Service | `troya-web` — Docker, branch `main`, deploy automático a cada commit, health check `/` |
+| Banco | `troya-db` — PostgreSQL 18, banco `troya`, usuário `troya` |
+| Região | Oregon (US West), a mesma para os dois serviços (rede privada) |
+| Plano | **Free** nos dois serviços ($0/mês) |
+
+**Limitações do plano gratuito:**
+
+- O Web Service "dorme" após 15 minutos sem acesso; a próxima visita espera cerca de 1 minuto
+  (a inicialização do Spring Boot com 0,1 CPU leva por volta de 60 segundos). Há 750 horas grátis por mês.
+- O PostgreSQL gratuito tem 1 GB, não tem backup e **expira 30 dias após a criação**
+  (o atual expira em **27/12/2026**). Depois disso há 14 dias para migrar para um plano pago;
+  sem isso, o banco e os dados são apagados.
 
 ### 12.1 Banco PostgreSQL no Render
 
-1. No painel do Render: **New → PostgreSQL**. Dê um nome (ex.: `troya-db`), escolha a mesma região
-   do serviço web e crie.
-2. Na página do banco, em **Connections**, anote: **Hostname**, **Port**, **Database**, **Username**
-   e **Password**. Use os dados da conexão **interna** (*Internal*).
+1. No painel do Render: **New → Postgres**. Nome `troya-db`, *Database* `troya`, *User* `troya`,
+   mesma região do serviço web e plano **Free**.
+2. Na página do banco, em **Connections**, use os dados da conexão **interna**: **Hostname**,
+   **Port**, **Database**, **Username** e **Password**.
 
 ### 12.2 Serviço web
 
 1. **New → Web Service** → conecte o repositório do GitHub.
-2. **Language/Runtime:** `Docker` (o Render encontra o `Dockerfile` na raiz).
+2. **Language/Runtime:** `Docker` (o Render encontra o `Dockerfile` na raiz). Plano **Free**,
+   mesma região do banco. Em *Advanced*, *Health Check Path* = `/`.
 3. Em **Environment Variables**, cadastre:
 
 | Variável | Valor |
