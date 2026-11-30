@@ -71,8 +71,7 @@ Troya/
 
 Organização igual à das aulas: o **Controller** recebe a requisição e chama o **Service**;
 o **Service** aplica as regras de negócio e chama o **DAO**; o **DAO** executa o SQL;
-o **Model** representa cada tabela. As imagens e o logotipo continuam em `static/img/`
-(estrutura original do frontend aprovado).
+o **Model** representa cada tabela. As imagens e o logotipo ficam em `static/img/`.
 
 ---
 
@@ -233,7 +232,7 @@ não reenvia o formulário.
 
 ---
 
-## 7. Como testar o CRUD (demonstração)
+## 7. Como testar o CRUD
 
 Clique em **Administrativo** no rodapé do site (ou acesse **/admin/containers**).
 Cada linha da lista tem as ações **Ver** (abre o card no catálogo publicado), **Editar**,
@@ -310,71 +309,23 @@ cliente → cotação → itens são gravados juntos. Se qualquer passo falhar, 
 
 ---
 
-## 10. Conceito de POO escolhido: **Sobrecarga (Overloading)**
+## 10. Sobrecarga de métodos e construtores
 
-### O que é
+Algumas classes têm **métodos ou construtores com o mesmo nome e parâmetros diferentes**.
+O Java escolhe qual executar em tempo de compilação, pelos argumentos da chamada.
 
-Sobrecarga é ter **vários métodos (ou construtores) com o mesmo nome na mesma classe,
-mas com listas de parâmetros diferentes**. O Java decide qual executar **em tempo de
-compilação**, olhando os argumentos da chamada.
-
-### Por que é o mais adequado ao Troya
-
-Analisamos os cinco conceitos com base nas entidades reais (Container, Cliente, Cotação, Item):
-
-| Conceito | Avaliação no domínio do Troya |
-|---|---|
-| Herança | Os containers do catálogo (Dry, Reefer, Open Top, Tanque, Flat Rack) têm **exatamente os mesmos atributos**; criar subclasses seria artificial. |
-| Abstração | Exigiria uma classe abstrata sem necessidade real: nenhuma entidade tem um "comportamento comum com implementações diferentes". |
-| Polimorfismo de tipos | Também dependeria de uma hierarquia de classes que o sistema não tem. |
-| Sobrescrita | Só apareceria de forma decorativa (ex.: `toString()`), sem papel no funcionamento. |
-| **Sobrecarga** | **Surge naturalmente:** o sistema realmente precisa criar e consultar os mesmos objetos de formas diferentes. |
-
-Exemplos reais:
-
-- um **container** é criado **vazio** quando o formulário do admin é enviado (o Spring preenche
-  pelos setters) e **completo** quando vem do banco;
-- a **lista de containers** é pedida **completa** na gestão e **filtrada por status** no catálogo e na cotação.
-
-### Onde está implementado
-
-Procure pelo comentário **`POO — SOBRECARGA`** no código.
-
-| Classe | Sobrecarga | Quem usa |
+| Classe | Assinaturas | Uso |
 |---|---|---|
-| `Container` | `Container()` e `Container(id, codigo, nome, ... status)` | Construtor vazio: `AdminController` (novo cadastro) e o Spring ao receber o formulário (`th:object`). Construtor completo: `Container.converter()`, ao ler um registro do banco. |
-| `ContainerDAO` | `listar()` e `listar(String status)` | Dois SQL diferentes: `SELECT * FROM container` e `... WHERE status = ?`. |
+| `Container` | `Container()` e `Container(id, codigo, nome, ... status)` | Construtor vazio: formulário de cadastro/edição (`th:object`). Construtor completo: `Container.converter()`, ao ler um registro do banco. |
+| `ContainerDAO` | `listar()` e `listar(String status)` | `SELECT * FROM container ORDER BY id` e `... WHERE status = ? ORDER BY id`. |
 | `ContainerService` | `listar()` e `listar(String status)` | `AdminController` usa `listar()`; `MenuController` usa `listar(Container.ATIVO)` no catálogo e na cotação. |
 
-### Como funciona na prática
-
 ```java
-// AdminController — gestão: todos os containers
-containerService.listar();
-
-// MenuController — catálogo: somente os ativos
-containerService.listar(Container.ATIVO);
-
-// Mesmo nome, parâmetros diferentes → o compilador escolhe o método certo.
+containerService.listar();                  // gestão: todos os containers
+containerService.listar(Container.ATIVO);   // catálogo e cotação: somente os ativos
 ```
 
-```java
-new Container();                          // formulário vazio
-new Container(1, "20' DC", "Container Dry 20'", ..., "ATIVO");   // registro do banco
-```
-
-### Como explicar ao professor
-
-> "No Troya usamos **sobrecarga**. A classe `Container` tem dois construtores: um vazio,
-> que o Spring usa para receber o formulário de cadastro, e um completo, que o DAO usa para
-> montar o objeto com os dados do banco. No `ContainerService` e no `ContainerDAO`, o método
-> `listar()` existe em duas versões: sem parâmetro, que traz todos os containers para a tela
-> de gestão, e `listar(String status)`, que traz só os ativos para o catálogo. O nome é o
-> mesmo, a assinatura muda, e o Java escolhe a versão pelos argumentos. Escolhemos esse
-> conceito porque os containers não têm diferenças de comportamento que justifiquem herança
-> ou polimorfismo; a sobrecarga resolve uma necessidade real do sistema."
-
-O teste `ContainerServiceTest.sobrecargaDeListar()` demonstra as duas versões de `listar`.
+O teste `ContainerServiceTest.sobrecargaDeListar()` verifica as duas versões de `listar`.
 
 ---
 
@@ -402,8 +353,7 @@ Também foram feitos testes de ponta a ponta no navegador (Playwright + Microsof
 com a aplicação real ligada a um PostgreSQL. Eles verificaram: navegação e carregamento de
 CSS, JS, imagens e logotipo; catálogo e home vindos do banco; CRUD completo; bloqueio de
 exclusão; regras de negócio no servidor; envio de cotação com persistência; e *rollback*
-da transação com uma falha simulada. Também compararam as capturas de tela com o frontend
-aprovado: o visual ficou idêntico.
+da transação com uma falha simulada.
 
 ### Testes em produção (Render)
 
